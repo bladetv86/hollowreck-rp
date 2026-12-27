@@ -14,7 +14,7 @@ float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float F(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return v;}
 `;
-  function tela(cv, FS, w, h, img, attivo = () => true) {
+  function tela(cv, FS, w, h, img, attivo = () => true, extra = null) {
     const gl = cv && cv.getContext("webgl", { alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return false;
     const pr = gl.createProgram();
@@ -31,9 +31,9 @@ float F(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=mat2(1.6,1.2,-1
       for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
     }
     cv.width = w; cv.height = h; gl.viewport(0, 0, w, h);
-    const T = gl.getUniformLocation(pr, "t"); let vivo = true;
+    const T = gl.getUniformLocation(pr, "t"), prima = extra && extra(gl, pr); let vivo = true;
     cv.addEventListener("webglcontextlost", () => { vivo = false; cv.hidden = true; doc.body.classList.remove("vivo"); });
-    cicli.push(s => { if (vivo && attivo()) { gl.uniform1f(T, 20 + s * VELOCITA); gl.drawArrays(gl.TRIANGLES, 0, 3); } });
+    cicli.push(s => { if (vivo && attivo()) { if (prima) prima(s); gl.uniform1f(T, 20 + s * VELOCITA); gl.drawArrays(gl.TRIANGLES, 0, 3); } });
     return true;
   }
   const FUMO = `uniform sampler2D s;
@@ -62,11 +62,17 @@ void main(){
   I=min(I,1.);gl_FragColor=vec4(c*I,I*.55);
 }`;
   // anteprima: fumo a tutto schermo, viola a sinistra e verde a destra, più rado al centro
-  const ANTEPRIMA = asp => `void main(){
+  // la scia che segue il mouse è fatta di SCIA sbuffi: xy = posizione, z = forza (1 appena nato, 0 svanito)
+  const SCIA = 20;
+  const ANTEPRIMA = asp => `uniform vec3 z[${SCIA}];
+void main(){
   vec2 p=vec2(u.x*${asp.toFixed(3)},u.y)*1.25;
   vec2 q=vec2(F(p*1.7+vec2(t*.08,-t*.05)),F(p*1.7+vec2(5.2,1.3)-vec2(t*.06,t*.07)));
   vec2 w=vec2(F(p*2.4+q*2.4+vec2(-t*.07,t*.03)),F(p*2.4+q*2.4+vec2(8.3,2.8)+vec2(t*.05,-t*.06)));
-  float f=F(p*1.9+w*2.2+vec2(-t*.05,-t*.08));
+  vec2 m0=vec2(u.x*${asp.toFixed(3)},u.y)+(q-.48)*.2+(w-.48)*.1,giro=vec2(0.);float sc=0.;
+  for(int i=0;i<${SCIA};i++){vec2 e=m0-z[i].xy;float r=.055+.1*(1.-z[i].z),k=z[i].z*exp(-dot(e,e)/(r*r));sc+=k;giro+=vec2(-e.y,e.x)*k;}
+  sc=1.-exp(-sc*1.9);
+  float f=F(p*1.9+w*2.2+giro*1.6+vec2(-t*.05,-t*.08));
   float d=smoothstep(.2,.72,f)*(.5+1.2*w.x);
   float lato=smoothstep(.3,.7,u.x+(q.x-.48)*.45);
   vec3 c=mix(vec3(.52,.2,.8),vec3(.1,.62,.36),lato);
@@ -74,14 +80,37 @@ void main(){
   vec2 k=(u-vec2(.5,.47))*vec2(1.,.9);
   float m=mix(.3,1.,smoothstep(.12,.5,length(k)))*(.75+.35*u.y);
   float a=clamp(d*m*.95,0.,.92);
-  gl_FragColor=vec4(c*a,a);
+  // colori scambiati rispetto allo sfondo, così la scia si vede: verde nel viola e viola nel verde
+  float nf=F(p*3.1+w*2.8+giro*2.+vec2(t*.06,-t*.16)),b=sc*(.3+.7*smoothstep(.25,.6,nf));
+  float mv=smoothstep(.36,.64,(1.-lato)*.5+F(p*1.5+q*1.4+vec2(-t*.1,t*.08))*.5+.02);
+  vec3 cs=mix(vec3(.62,.24,1.),vec3(.14,.85,.48),mv)*(.45+.85*smoothstep(.3,.65,nf))+.22*smoothstep(.5,.75,nf)*sc;
+  gl_FragColor=vec4(c*a*(1.-b)+cs*b,a+b-a*b);
 }`;
+  // il fumo insegue il puntatore con un po' di ritardo e si lascia dietro sbuffi che salgono e svaniscono
+  const scia = asp => (gl, pr) => {
+    const Z = gl.getUniformLocation(pr, "z"), dati = new Float32Array(SCIA * 3), VITA = 3;
+    let sbuffi = [], meta = null, x = 0, y = 0, forza = 0, mosso = -9, prec = 0, ora = 0;
+    const segui = e => { const nx = e.clientX / innerWidth * asp, ny = e.clientY / innerHeight; if (!meta || ora - mosso > 4) { x = nx; y = ny; } meta = [nx, ny]; mosso = ora; };
+    for (const t of ["pointermove", "pointerdown"]) addEventListener(t, segui, { passive: true });
+    return s => {
+      const dt = Math.min(.05, s - prec); prec = ora = s;
+      if (!meta) return;
+      const k = 1 - Math.exp(-dt * 7); x += (meta[0] - x) * k; y += (meta[1] - y) * k;
+      forza += ((s - mosso < .5 ? .95 : 0) - forza) * (1 - Math.exp(-dt * (s - mosso < .5 ? 6 : 1.1)));
+      const u = sbuffi[0];
+      if (s - mosso < 1 && (!u || Math.hypot(x - u.x, y - u.y) > .045)) { sbuffi.unshift({ x, y, s }); sbuffi.length = Math.min(sbuffi.length, SCIA - 1); }
+      sbuffi = sbuffi.filter(b => s - b.s < VITA);
+      dati.fill(0); dati[0] = x; dati[1] = y; dati[2] = forza;
+      sbuffi.forEach((b, i) => { const e = (s - b.s) / VITA; dati[i * 3 + 3] = b.x; dati[i * 3 + 4] = b.y - e * .05; dati[i * 3 + 5] = Math.min(1, (s - b.s) * 5) * (1 - e) * (1 - i / SCIA) * .8; });
+      gl.uniform3fv(Z, dati);
+    };
+  };
   const inAnteprima = () => doc.documentElement.classList.contains("fuori");
   let uscita_t = 0;
   if ($("#fumo-anteprima") && inAnteprima()) {
     const asp = innerWidth / innerHeight, w = asp > 1 ? 560 : Math.round(420 * asp) + 120;
     // resta acceso ancora due secondi dopo l'ingresso, il tempo della dissolvenza, poi non consuma più niente
-    tela($("#fumo-anteprima"), ANTEPRIMA(asp), w, Math.round(w / asp), null, () => { const ora = performance.now(); if (inAnteprima()) uscita_t = ora; return ora - uscita_t < 2200; });
+    tela($("#fumo-anteprima"), ANTEPRIMA(asp), w, Math.round(w / asp), null, () => { const ora = performance.now(); if (inAnteprima()) uscita_t = ora; return ora - uscita_t < 2200; }, scia(asp));
   }
   const fumo = $("#fumo");
   if (fumo) {
