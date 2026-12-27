@@ -205,6 +205,8 @@ void main(){
     const gesto = e => { if (!fuori() && voluta && !accesa && e.key !== "Tab" && !e.target.closest?.("a,#musica")) avvia(); };
     for (const t of ["pointerdown", "pointerup", "keydown"]) addEventListener(t, gesto);
     doc.addEventListener("visibilitychange", () => { if (accesa) doc.hidden ? brano.pause() : brano.play().catch(() => {}); });
+    // tornando indietro il telefono può restituire la home "congelata", con la musica ferma: la fa ripartire
+    addEventListener("pageshow", e => { if (e.persisted && accesa) { ac.resume().catch(() => {}); brano.play().catch(() => { accesa = false; mostra(); }); } });
     bm.hidden = false; mostra();
     // anteprima: cerchio dei simboli mentre il sito si carica, poi l'emblema; il clic apre la home, suona la campana e accende la musica
     const html = doc.documentElement, entra = $("#entra"), rito = $("#rito");
@@ -219,7 +221,7 @@ void main(){
       let dentro = false;
       const apri = e => {
         if (dentro || html.classList.contains("rito")) return; dentro = true;
-        html.classList.remove("fuori"); dondola(); suona(1); if (voluta) avvia();
+        html.classList.remove("fuori"); try { sessionStorage.setItem("dentro", "1"); } catch {} dondola(); suona(1); if (voluta) avvia();
         if (e && e.detail === 0) setTimeout(() => $(".info .btn").focus({ preventScroll: true }), 50); // entrato da tastiera
       };
       entra.onclick = apri;

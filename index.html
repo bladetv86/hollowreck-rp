@@ -89,7 +89,14 @@ small{display:block;margin-top:10px;font-size:14px;color:#c9bfae}
 
 @media(max-width:560px){.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px;margin-inline:auto}.btn{padding:11px 4px;font-size:18px}}
 </style>
-<script>document.documentElement.classList.add("fuori","rito")</script>
+<script>
+{
+  // l'anteprima si vede solo arrivando sul sito: chi è già entrato, o torna da un'altra pagina del sito, va dritto alla home
+  let dentro = document.referrer.startsWith(location.origin + "/");
+  try { dentro ? sessionStorage.setItem("dentro", "1") : dentro = sessionStorage.getItem("dentro") === "1"; } catch {}
+  if (!dentro) document.documentElement.classList.add("fuori", "rito");
+}
+</script>
 </head>
 <body>
 <div class="page">
