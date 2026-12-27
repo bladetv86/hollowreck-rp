@@ -1,0 +1,5 @@
+/* parti animate condivise da home e pagina BG */
+.lanterna,.luce,.fiamma{position:absolute;pointer-events:none}
+.lanterna>img{position:absolute;inset:0;width:100%!important;height:100%!important}
+.luce{border-radius:50%;background:radial-gradient(circle,rgba(255,176,84,.55),rgba(255,140,50,.18) 35%,transparent 70%)}
+.fiamma{border-radius:50% 50% 46% 46%/64% 64% 36% 36%;transform-origin:50% 90%;background:radial-gradient(ellipse at 50% 66%,#fffbe8 18%,rgba(255,214,120,.9) 42%,rgba(255,150,40,.35) 66%,transparent 76%)}

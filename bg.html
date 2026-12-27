@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BG Hollowreck RP</title>
+<meta name="claude:search" content="Sezione background di Hollowreck RP: i giocatori scrivono la scheda e la storia del personaggio, lo staff la legge e la approva, la rimanda o la rifiuta. Pagina scura con villaggio di frontiera nebbioso e scritte dorate. Modulo personaggio, whitelist, character background.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;700&family=Cormorant+SC:wght@600&display=swap">
+<link rel="stylesheet" href="scena.css">
+<style>
+:root{color-scheme:dark;--night:#0b0d0c;--panel:#141816;--line:#3b3a31;--gold:#e6c083;--pale:#efe4d0;--dim:#b9b09f;--red:#f0a08c;--green:#a9cf9c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--pale);font:18px/1.5 Alegreya,Georgia,serif;-webkit-user-select:none;user-select:none}
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.fondo>div{--w:max(100vw,177.7vh);position:absolute;bottom:0;left:50%;width:var(--w);aspect-ratio:1672/941;margin-left:calc(var(--w)/-2)}
+.fondo>div>img,#fumo{position:absolute;inset:0;width:100%;height:100%}
+.fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,9,.5),rgba(8,10,9,.72))}
+input,textarea{-webkit-user-select:text;user-select:text;width:100%;font:inherit;color:var(--pale);background:#0d100f;border:1px solid #6b6552;border-radius:3px;padding:10px 12px}
+textarea{resize:vertical;min-height:110px;display:block}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:"Cormorant SC",Georgia,serif;font-weight:600;line-height:1.1;color:var(--gold);margin:0}
+h1{font-size:clamp(32px,6vw,50px)}h2{font-size:28px}h3{font-size:21px}
+p{margin:0 0 12px}[hidden]{display:none!important}
+button{font:700 18px/1.2 Alegreya,Georgia,serif;min-height:46px;padding:10px 20px;border-radius:3px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
+button.main{background:var(--gold);color:#1a1209}button:disabled{opacity:.5;cursor:default}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
+header a{color:var(--pale);text-decoration:none;font:600 22px "Cormorant SC",Georgia,serif}
+.who{display:flex;gap:10px;align-items:center}
+main{max-width:1080px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.lead{max-width:60ch;margin:10px 0 26px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,30px);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px 20px;margin:14px 0 18px}
+label{display:block;font-weight:700}label input,label textarea{font-weight:400;margin-top:5px}
+.hint{color:var(--dim);font-size:16px;font-weight:400;display:block}
+.f{margin-bottom:18px}.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.err{color:var(--red);font-size:16px;display:block;font-weight:400}
+.st{font-weight:700}.inviato{color:var(--gold)}.approvato{color:var(--green)}.da_correggere,.rifiutato{color:var(--red)}
+.note{border:1px solid var(--red);border-radius:3px;padding:12px 16px;margin:14px 0 0}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;max-width:68ch}
+.staff{display:grid;grid-template-columns:290px minmax(0,1fr);gap:20px;align-items:start}
+.list button{display:block;width:100%;text-align:left;border-color:var(--line);color:var(--pale);background:var(--panel);margin-bottom:8px}
+.list button[aria-current=true]{border-color:var(--gold)}.list small{display:block;font-weight:400;font-size:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}.tabs button{min-height:44px;padding:8px 14px;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--gold);color:#1a1209}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}dt{color:var(--dim)}dd{margin:0}
+.detail h3{margin:20px 0 6px}.del{border-top:1px solid var(--line);margin-top:24px;padding-top:18px}#del,#si{border-color:var(--red);color:var(--red)}
+#demo{background:#3a2c14;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
+#demo button{min-height:44px;font-size:16px;padding:6px 14px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--pale);color:#1a1209;font-weight:700;padding:12px 20px;border-radius:3px}
+@media(max-width:760px){.staff,.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true"><div><img src="sfondo.jpg" alt=""><canvas id="fumo"></canvas></div></div>
+<div id="demo" hidden><span>Anteprima con dati di esempio: niente viene inviato.</span><button data-d="out">Visitatore</button><button data-d="player">Giocatore</button><button data-d="staff">Staff</button></div>
+<header><a href="https://hollowreck.it">Hollowreck RP</a><div class="who" id="who"></div></header>
+<main id="app"><p>Caricamento…</p></main>
+<div id="msg" role="status" hidden></div>
+<script src="supabase.js"></script>
+<script>
+{
+const URL_SB = "https://yqcdebshvlatqljpugep.supabase.co", KEY_SB = "sb_publishable_BgSTzE8UkbxqrEo1HMMceQ_jVM3tAFI"; // chiave pubblica
+const DEMO = !URL_SB, $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const STATI = { bozza: "Bozza", inviato: "In attesa dello staff", da_correggere: "Da correggere", approvato: "Approvato", rifiutato: "Non approvato" };
+const BREVI = [["nome", "Nome e cognome", "text", 60], ["eta", "Età", "number"], ["origine", "Luogo di nascita", "text", 80], ["mestiere", "Mestiere", "text", 60]];
+const LUNGHI = [
+  ["aspetto", "Aspetto", "Come appare a chi lo incontra per la prima volta: corporatura, segni, modo di vestire.", 1500, 4],
+  ["carattere", "Carattere", "Pregi, difetti, cosa lo spaventa.", 1500, 4],
+  ["storia", "Storia", "Da dove viene, chi ha perso, cosa lo ha cambiato. Almeno 800 caratteri.", 12000, 14],
+  ["arrivo", "Perché arriva a Hollowreck", "Cosa cerca, o da cosa scappa.", 2000, 4]];
+const CAMPI = [...BREVI, ...LUNGHI].map(c => c[0]);
+let io = null, mio = null, tutti = [], filtro = "inviato", scelto = null, sb = null, sporco = false;
+
+const say = t => { const m = $("#msg"); m.textContent = t; m.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => m.hidden = true, 5000); };
+const data = d => new Date(d).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+
+/* ---- dati ---- */
+const storia = "Nato in una fattoria ai margini della palude, Elias ha imparato presto che la terra non restituisce tutto quello che prende. Quando il fratello maggiore non tornò dai campi, il padre smise di parlare e la madre smise di chiudere la porta la notte.\n\nA diciannove anni partì con un carro di attrezzi e un coltello da maniscalco. Lavorò nei campi ferroviari, ferrò cavalli per uomini di cui preferiva non sapere il nome e una volta, per paura, testimoniò il falso. Un innocente finì in prigione al posto di un altro.\n\nDa allora si sposta ogni pochi mesi. Dorme male, beve poco e tiene un quaderno con i nomi delle persone a cui deve qualcosa. Il primo della lista è ancora quello dell'uomo che ha fatto condannare.\n\nTre settimane fa ha ricevuto una lettera senza firma, con la calligrafia di suo fratello. C'era scritto un solo nome: Hollowreck. Ha venduto il carro, tenuto il cavallo e si è messo in viaggio senza salutare nessuno.";
+const demo = {
+  mio: null,
+  tutti: [
+    { id: 1, nome: "Elias Thorne", eta: 34, origine: "Lemoyne", mestiere: "Maniscalco", aspetto: "Alto e curvo, mani bruciate dalla forgia, cappotto troppo largo.", carattere: "Paziente e onesto finché non ha paura. Non sopporta le porte socchiuse.", storia, arrivo: "Segue una lettera scritta con la calligrafia del fratello scomparso.", stato: "inviato", nota: "", aggiornato: "2026-12-27T08:00:00Z", profili: { nome: "Giocatore di esempio 1" } },
+    { id: 2, nome: "Ruth Calloway", eta: 27, origine: "New Hanover", mestiere: "Levatrice", aspetto: "Capelli rossi raccolti, borsa di cuoio sempre con sé.", carattere: "Diretta, testarda, incapace di chiedere aiuto.", storia, arrivo: "Il medico del villaggio ha smesso di rispondere alle lettere.", stato: "approvato", nota: "", aggiornato: "2026-12-26T18:00:00Z", profili: { nome: "Giocatore di esempio 2" } }]
+};
+async function ponte(b) {
+  const { data: d, error } = await sb.functions.invoke("discord", { body: b });
+  if (error) { let t; try { t = (await error.context.json()).errore; } catch {} throw new Error(t || "Il sito non risponde, riprova tra poco."); }
+  return d;
+}
+async function salva(v, stato) {
+  if (DEMO) { mio = { ...mio, ...v, stato, nota: mio?.nota || "", aggiornato: new Date() }; return; }
+  const q = mio ? sb.from("bg").update({ ...v, stato }).eq("id", mio.id) : sb.from("bg").insert({ ...v, stato });
+  const { data: d, error } = await q.select().single();
+  if (error) throw new Error("Non sono riuscito a salvare. Controlla i campi e riprova.");
+  mio = d;
+  if (stato === "inviato") await ponte({ azione: "inviato" }).catch(() => {});
+}
+async function carica() {
+  if (DEMO) { tutti = demo.tutti; return; }
+  const a = await sb.from("bg").select("*").eq("utente", io.id).maybeSingle();
+  if (a.error) throw new Error("Non riesco a leggere il tuo BG, ricarica la pagina.");
+  mio = a.data;
+  if (io.staff) {
+    const r = await sb.from("bg").select("*,profili!bg_utente_fkey(nome)").neq("stato", "bozza").order("aggiornato");
+    if (r.error) throw new Error("Non riesco a leggere i BG, ricarica la pagina.");
+    tutti = r.data;
+  }
+}
+
+/* ---- schermate ---- */
+function testata() {
+  $("#who").innerHTML = io ? `<span>${esc(io.nome)}</span><button id="esci">Esci</button>` : "";
+  if (io) $("#esci").onclick = async () => { if (sb) await sb.auth.signOut(); io = mio = null; mostra(); };
+}
+function mostra() {
+  testata(); sporco = false;
+  if (!io) {
+    app.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Chi arriva a Hollowreck porta con sé una storia. Raccontala qui: lo staff la legge e ti risponde su Discord.</p>
+    <div class="box"><h2>Prima, fatti riconoscere</h2><p class="lead">Accedi con l'account Discord che usi nel nostro server. Il sito vede solo il tuo nome e la tua email Discord.</p><button class="main" id="entra">Accedi con Discord</button></div>`;
+    $("#entra").onclick = () => DEMO ? vai("player") : sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
+    return;
+  }
+  if (!io.nel_server) {
+    app.innerHTML = `<h1>Ti manca un passo</h1><p class="lead">Per scrivere il BG devi essere nel nostro server Discord. Entra, poi ricarica questa pagina.</p><p><a href="https://discord.gg/2JhThnMRVQ" style="color:var(--gold)">Entra nel Discord</a></p>`;
+    return;
+  }
+  app.innerHTML = (io.staff ? `<div class="tabs"><button id="t1" aria-pressed="${io.vista !== "mio"}">Area staff</button><button id="t2" aria-pressed="${io.vista === "mio"}">Il mio BG</button></div>` : "") + `<div id="v"></div>`;
+  if (io.staff) { $("#t1").onclick = () => { io.vista = ""; mostra(); }; $("#t2").onclick = () => { io.vista = "mio"; mostra(); }; }
+  io.staff && io.vista !== "mio" ? staff() : giocatore();
+}
+const scheda = b => `<dl>${BREVI.slice(1).map(([k, l]) => `<dt>${l}</dt><dd>${esc(b[k])}</dd>`).join("")}<dt>Razza</dt><dd>Umano</dd></dl>${LUNGHI.map(([k, l]) => `<h3>${l}</h3><div class="text">${esc(b[k])}</div>`).join("")}`;
+function giocatore() {
+  const v = $("#v"), s = mio?.stato;
+  if (s && !["bozza", "da_correggere"].includes(s)) {
+    const t = { inviato: "Lo staff lo sta leggendo. Riceverai la risposta su Discord; nel frattempo non puoi modificarlo.", approvato: "Il tuo personaggio può entrare a Hollowreck. Il ruolo su Discord arriva da solo.", rifiutato: "Questo BG non è stato approvato. Per chiarimenti scrivi allo staff su Discord." }[s];
+    v.innerHTML = `<h1>${esc(mio.nome)}</h1><p class="lead"><span class="st ${s}">${STATI[s]}.</span> ${t}</p>${mio.nota ? `<div class="note" style="margin-bottom:20px"><b>Nota dello staff</b><div class="text">${esc(mio.nota)}</div></div>` : ""}<div class="box detail">${scheda(mio)}</div>`;
+    return;
+  }
+  const b = mio || {};
+  v.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Per ora si può giocare solo un umano. Puoi salvare la bozza e tornare quando vuoi: lo staff la vede solo quando la invii.</p>
+  ${s === "da_correggere" ? `<div class="note" style="margin-bottom:20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
+  <form class="box" id="f" novalidate><h2>Chi è</h2><div class="grid">${BREVI.map(([k, l, t, m]) => `<label>${l}<input id="${k}" type="${t}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>
+  <h2 style="margin-bottom:14px">La sua storia</h2>${LUNGHI.map(([k, l, h, m, r]) => `<div class="f"><label>${l}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}">${esc(b[k])}</textarea></label><span class="hint" id="c-${k}"></span><span class="err" id="e-${k}"></span></div>`).join("")}
+  <div class="acts"><button class="main" type="submit">Invia allo staff</button><button type="button" id="bz">Salva bozza</button></div></form>`;
+  const conta = () => LUNGHI.forEach(([k, , , m]) => $("#c-" + k).textContent = `${$("#" + k).value.length.toLocaleString("it-IT")} di ${m.toLocaleString("it-IT")} caratteri`);
+  conta(); $("#f").oninput = () => { sporco = true; conta(); };
+  const leggi = () => Object.fromEntries(CAMPI.map(k => [k, k === "eta" ? (parseInt($("#eta").value, 10) || null) : $("#" + k).value.trim()]));
+  const controlla = (v, invio) => {
+    const e = {};
+    if (v.eta !== null && (v.eta < 18 || v.eta > 90)) e.eta = "Tra 18 e 90 anni.";
+    if (invio) { for (const k of CAMPI) if (!v[k]) e[k] = "Da compilare."; if (v.nome && v.nome.length < 3) e.nome = "Troppo corto."; if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`; }
+    for (const k of CAMPI) $("#e-" + k).textContent = e[k] || "";
+    const p = CAMPI.find(k => e[k]); if (p) $("#" + p).focus(); return !p;
+  };
+  const via = async stato => {
+    const v = leggi(); if (!controlla(v, stato === "inviato")) return;
+    const bt = document.querySelectorAll("#f button"); bt.forEach(x => x.disabled = true);
+    try { await salva(v, stato); sporco = false; if (stato === "inviato") { mostra(); scrollTo(0, 0); say("BG inviato allo staff."); } else say("Bozza salvata."); } catch (x) { say(x.message); }
+    bt.forEach(x => x.disabled = false);
+  };
+  $("#f").onsubmit = e => { e.preventDefault(); via("inviato"); };
+  $("#bz").onclick = () => via(s === "da_correggere" ? "da_correggere" : "bozza");
+}
+function staff() {
+  const F = ["inviato", "da_correggere", "approvato", "rifiutato"], l = tutti.filter(b => b.stato === filtro), b = l.find(x => x.id === scelto) || l[0];
+  scelto = b?.id;
+  const NOMI = ["Da leggere", "Da correggere", "Approvati", "Non approvati"];
+  $("#v").innerHTML = `<h1>BG dei giocatori</h1><div class="tabs" style="margin-top:16px">${F.map((s, i) => `<button data-f="${s}" aria-pressed="${s === filtro}">${NOMI[i]} (${tutti.filter(x => x.stato === s).length})</button>`).join("")}</div>
+  ${b ? `<div class="staff"><div class="list">${l.map(x => `<button data-b="${esc(x.id)}" aria-current="${x.id === b.id}">${esc(x.nome)}<small>${esc(x.profili?.nome)}, ${data(x.aggiornato)}</small></button>`).join("")}</div>
+  <div class="box detail"><h2>${esc(b.nome)}</h2>${scheda(b)}${b.nota ? `<h3>Nota dello staff</h3><div class="text">${esc(b.nota)}</div>` : ""}
+  ${b.stato === "inviato" && b.utente === io.id ? `<h3>La tua decisione</h3><p class="hint">Questo BG è tuo: deve valutarlo un altro membro dello staff.</p>` : b.stato === "inviato" ? `<h3>La tua decisione</h3><label for="nota"><span class="hint">Nota per il giocatore. Serve se chiedi correzioni o non approvi.</span></label><textarea id="nota" maxlength="1000"></textarea><div class="acts" style="margin-top:14px"><button class="main" data-e="approvato">Approva</button><button data-e="da_correggere">Chiedi correzioni</button><button data-e="rifiutato">Non approvare</button></div>` : ""}${io.elimina ? `<div class="acts del"><button id="del">Elimina BG</button></div>` : ""}</div></div>` : `<div class="box">Nessun BG in questo elenco.</div>`}`;
+  document.querySelectorAll("[data-f]").forEach(x => x.onclick = () => { filtro = x.dataset.f; staff(); });
+  document.querySelectorAll("[data-b]").forEach(x => x.onclick = () => { scelto = l.find(y => String(y.id) === x.dataset.b).id; staff(); });
+  if (b && $("#del")) $("#del").onclick = () => {
+    $(".del").innerHTML = `<span>Eliminare per sempre il BG di <b>${esc(b.nome)}</b>? Il giocatore potrà scriverne uno nuovo.</span><button id="si">Sì, elimina</button><button id="no">Annulla</button>`;
+    $("#no").focus(); $("#no").onclick = staff;
+    $("#si").onclick = async () => {
+      $("#si").disabled = $("#no").disabled = true;
+      try { if (!DEMO) { await ponte({ azione: "elimina", id: b.id }); await carica(); } else tutti = tutti.filter(x => x !== b); staff(); say("BG eliminato."); }
+      catch (e) { say(e.message); staff(); }
+    };
+  };
+  document.querySelectorAll("[data-e]").forEach(x => x.onclick = async () => {
+    const esito = x.dataset.e, nota = $("#nota").value.trim();
+    if (esito !== "approvato" && !nota) { $("#nota").focus(); return say("Scrivi una nota per il giocatore."); }
+    const bt = document.querySelectorAll("[data-e]"); bt.forEach(y => y.disabled = true);
+    try {
+      let r = { ruolo: true, avviso: true };
+      if (DEMO) { b.stato = esito; b.nota = nota; } else { r = await ponte({ azione: "decidi", id: b.id, esito, nota }); await carica(); }
+      staff();
+      say(!r.ruolo ? "Salvato, ma il ruolo Discord va dato a mano." : !r.avviso ? "Salvato, ma il giocatore non ha ricevuto l'avviso." : DEMO ? "Fatto (nell'anteprima non parte nessun avviso)." : "Fatto: il giocatore è stato avvisato.");
+    } catch (e) { say(e.message); bt.forEach(y => y.disabled = false); }
+  });
+}
+
+/* ---- copia bloccata, tranne nei campi da compilare e sui link ---- */
+for (const t of ["copy", "cut", "selectstart", "dragstart", "contextmenu"])
+  document.addEventListener(t, e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!el?.closest("input,textarea,a")) e.preventDefault(); });
+addEventListener("beforeunload", e => { if (sporco && !DEMO) e.preventDefault(); });
+
+function vai(r) { io = r === "out" ? null : { id: 0, nome: r === "staff" ? "Staff di esempio" : "Giocatore di esempio", nel_server: true, staff: r === "staff", elimina: true }; carica(); mostra(); }
+async function avvia() {
+  if (DEMO) { $("#demo").hidden = false; document.querySelectorAll("[data-d]").forEach(b => b.onclick = () => vai(b.dataset.d)); return vai("out"); }
+  try {
+    sb = supabase.createClient(URL_SB, KEY_SB);
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) { const e = await ponte({ azione: "entra" }); io = { ...e.profilo, elimina: e.puo_eliminare }; if (io.nel_server) await carica(); }
+    mostra();
+  } catch (e) { app.innerHTML = `<h1>Non riesco ad aprire la pagina</h1><p class="lead">${esc(e.message)}</p>`; }
+}
+avvia();
+}
+</script>
+<script src="fumo.js"></script>
+</body>
+</html>
