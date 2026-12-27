@@ -29,7 +29,7 @@ header a{color:var(--pale);text-decoration:none;font:600 22px "Cormorant SC",Geo
 main{max-width:1080px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 .lead{max-width:60ch;margin:10px 0 26px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(16px,3vw,30px);margin-bottom:20px}
-.grid{display:grid;grid-template-columns:2fr 1fr;gap:16px 20px;margin:14px 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:16px 20px;margin:14px 0 18px}
 label{display:block;font-weight:700}label input,label textarea{font-weight:400;margin-top:5px}
 .hint{color:var(--dim);font-size:16px;font-weight:400;display:block}
 .f{margin-bottom:18px}.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -47,6 +47,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}dt{col
 #demo{background:#3a2c14;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
 #demo button{min-height:44px;font-size:16px;padding:6px 14px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--pale);color:#1a1209;font-weight:700;padding:12px 20px;border-radius:3px}
+.gr{margin:34px 0 14px;padding-top:24px;border-top:1px solid var(--line)}form>.hint+.gr{margin-top:0;padding-top:0;border:0}.fac{font-weight:400;color:var(--dim)}
+.sotto{display:flex;justify-content:space-between;align-items:center;gap:12px}.sotto a{color:var(--gold);font-size:16px;padding:10px 0;white-space:nowrap}
 .guida{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.guida p{margin:4px 0 0}.guida a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border:1px solid var(--gold);border-radius:3px;color:var(--gold);font-weight:700;line-height:1.2;text-decoration:none}
 @media(max-width:760px){.staff,.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -64,13 +66,33 @@ const URL_SB = "https://yqcdebshvlatqljpugep.supabase.co", KEY_SB = "sb_publisha
 const DEMO = !URL_SB, $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const STATI = { bozza: "Bozza", inviato: "In attesa dello staff", da_correggere: "Da correggere", approvato: "Approvato", rifiutato: "Non approvato" };
-const BREVI = [["nome", "Nome e cognome", "text", 60], ["eta", "Età", "number"], ["origine", "Luogo di nascita", "text", 80], ["mestiere", "Mestiere", "text", 60]];
-const LUNGHI = [
-  ["aspetto", "Aspetto", "Come appare a chi lo incontra per la prima volta: corporatura, segni, modo di vestire.", 1500, 4],
-  ["carattere", "Carattere", "Pregi, difetti, cosa lo spaventa.", 1500, 4],
-  ["storia", "Storia", "Da dove viene, chi ha perso, cosa lo ha cambiato. Almeno 800 caratteri.", 12000, 14],
-  ["arrivo", "Perché arriva a Hollowreck", "Cosa cerca, o da cosa scappa.", 2000, 4]];
+// stesse sezioni delle linee guida (/guida): id, etichetta, tipo, massimo, esempio
+const BREVI = [["nome", "Nome e cognome", "text", 60], ["eta", "Età", "number"], ["nascita", "Data di nascita", "text", 40, "es. 14 marzo 1865"], ["origine", "Luogo di nascita e provenienza", "text", 80], ["nazionalita", "Nazionalità", "text", 60], ["mestiere", "Professione prima della Pestilenza", "text", 60], ["condizione", "Condizione sociale ed economica", "text", 120]];
+// id, etichetta, aiuto, massimo, righe, numero della sezione, facoltativo
+const GRUPPI = [
+  ["Identità del personaggio", "", [
+    ["aspetto", "Aspetto", "Come appare a chi lo incontra per la prima volta: corporatura, segni, modo di vestire.", 1500, 4],
+    ["competenze", "Competenze e istruzione", "Cosa sa fare e dove l'ha imparato. Deve essere coerente con il 1899.", 1500, 4, "01"],
+    ["convinzioni", "Convinzioni", "Religiose, spirituali o filosofiche, se ne ha.", 1500, 3, "01", 1]]],
+  ["La sua storia", "", [
+    ["storia", "La vita prima della Pestilenza", "Infanzia, famiglia, educazione, lavoro e le scelte che lo hanno formato. Almeno 800 caratteri.", 12000, 14, "02"],
+    ["pestilenza", "L'avvento della Pestilenza", "Dov'era quando arrivarono le prime notizie, cosa ha perso, come è sopravvissuto. Non può conoscerne la vera origine.", 4000, 7, "03"],
+    ["arrivo", "L'arrivo a Blackwater", "Perché è in città, cosa si è lasciato alle spalle, cosa cerca.", 4000, 6, "04"]]],
+  ["Profilo psicologico e caratteriale", "Queste sezioni vanno tenute separate dal racconto della sua vita.", [
+    ["carattere", "Carattere", "Pregi, difetti e contraddizioni. Come reagisce a paura, rabbia, perdita, autorità, tradimento e conflitto.", 4000, 6, "05"],
+    ["paure", "Paure e vulnerabilità", "Cosa teme e come questo cambia il suo comportamento. Nessuno è invulnerabile.", 2500, 4, "06"],
+    ["ricordi", "Incubi, ricordi e traumi", "Anche ricordi felici o nostalgie: il trauma non è obbligatorio.", 2500, 4, "07", 1],
+    ["forza", "Punti di forza", "Le qualità che lo aiutano, giustificate da ciò che ha vissuto.", 2500, 4, "08"],
+    ["ambizioni", "Sogni, desideri e ambizioni", "Un obiettivo immediato e, se c'è, un desiderio più profondo.", 2500, 4, "09"],
+    ["legami", "Legami", "Le persone che lo hanno segnato. I legami con altri giocatori vanno concordati con loro.", 2500, 4, "10"],
+    ["limiti", "Limiti morali", "Cosa farebbe per sopravvivere e cosa non farebbe mai.", 2500, 4, "11"],
+    ["ignoto", "Rapporto con l'ignoto e le credenze popolari", "Religioso, superstizioso o scettico? Può credere al soprannaturale, non averne certezze o poteri.", 2500, 4, "12"],
+    ["oggetti", "Oggetti e ricordi personali", "Un oggetto a cui tiene e perché. Non può avere proprietà soprannaturali.", 2500, 3, "13", 1],
+    ["segreti", "Segreti e questioni irrisolte", "Qualcosa che non ha mai confessato o affrontato.", 2500, 3, "14", 1]]]];
+const LUNGHI = GRUPPI.flatMap(g => g[2]), LIBERI = LUNGHI.filter(c => c[6]).map(c => c[0]);
 const CAMPI = [...BREVI, ...LUNGHI].map(c => c[0]);
+// nel 1899 l'età deve tornare con l'anno di nascita
+const annoOk = v => { const a = +(v.nascita.match(/\b1[789]\d\d\b/) || [])[0]; return a && [1899 - a, 1898 - a].includes(v.eta); };
 let io = null, mio = null, tutti = [], filtro = "inviato", scelto = null, sb = null, sporco = false;
 
 const say = t => { const m = $("#msg"); m.textContent = t; m.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => m.hidden = true, 5000); };
@@ -81,7 +103,7 @@ const storia = "Nato in una fattoria ai margini della palude, Elias ha imparato 
 const demo = {
   mio: null,
   tutti: [
-    { id: 1, nome: "Elias Thorne", eta: 34, origine: "Lemoyne", mestiere: "Maniscalco", aspetto: "Alto e curvo, mani bruciate dalla forgia, cappotto troppo largo.", carattere: "Paziente e onesto finché non ha paura. Non sopporta le porte socchiuse.", storia, arrivo: "Segue una lettera scritta con la calligrafia del fratello scomparso.", stato: "inviato", nota: "", aggiornato: "2026-12-27T08:00:00Z", profili: { nome: "Giocatore di esempio 1" } },
+    { id: 1, nome: "Elias Thorne", eta: 34, origine: "Lemoyne", mestiere: "Maniscalco", aspetto: "Alto e curvo, mani bruciate dalla forgia, cappotto troppo largo.", carattere: "Paziente e onesto finché non ha paura. Non sopporta le porte socchiuse.", storia, nascita: "3 maggio 1865", nazionalita: "Americana", condizione: "Artigiano, pochi risparmi", competenze: "Ferra cavalli e ripara attrezzi.", pestilenza: "Era in viaggio quando arrivarono le prime voci.", paure: "Le porte socchiuse.", forza: "Mani abili e pazienza.", ambizioni: "Ritrovare il fratello.", legami: "Il fratello maggiore, scomparso.", limiti: "Ruberebbe per fame, non ucciderebbe per denaro.", ignoto: "Superstizioso, ma non lo ammette.", arrivo: "Segue una lettera scritta con la calligrafia del fratello scomparso.", stato: "inviato", nota: "", aggiornato: "2026-12-27T08:00:00Z", profili: { nome: "Giocatore di esempio 1" } },
     { id: 2, nome: "Ruth Calloway", eta: 27, origine: "New Hanover", mestiere: "Levatrice", aspetto: "Capelli rossi raccolti, borsa di cuoio sempre con sé.", carattere: "Diretta, testarda, incapace di chiedere aiuto.", storia, arrivo: "Il medico del villaggio ha smesso di rispondere alle lettere.", stato: "approvato", nota: "", aggiornato: "2026-12-26T18:00:00Z", profili: { nome: "Giocatore di esempio 2" } }]
 };
 async function ponte(b) {
@@ -132,7 +154,7 @@ function mostra() {
   if (io.staff) { $("#t1").onclick = () => { io.vista = ""; mostra(); }; $("#t2").onclick = () => { io.vista = "mio"; mostra(); }; }
   io.staff && io.vista !== "mio" ? staff() : giocatore();
 }
-const scheda = b => `<dl>${BREVI.slice(1).map(([k, l]) => `<dt>${l}</dt><dd>${esc(b[k])}</dd>`).join("")}<dt>Razza</dt><dd>Umano</dd></dl>${LUNGHI.map(([k, l]) => `<h3>${l}</h3><div class="text">${esc(b[k])}</div>`).join("")}`;
+const scheda = b => `<dl>${BREVI.slice(1).map(([k, l]) => `<dt>${l}</dt><dd>${esc(b[k]) || "—"}</dd>`).join("")}<dt>Razza</dt><dd>Umano</dd></dl>${GRUPPI.map(([t, , c]) => `<h2 class="gr">${t}</h2>${c.map(([k, l]) => `<h3>${l}</h3><div class="text${b[k] ? "" : " hint"}">${esc(b[k]) || "Non indicato"}</div>`).join("")}`).join("")}`;
 function giocatore() {
   const v = $("#v"), s = mio?.stato;
   if (s && !["bozza", "da_correggere"].includes(s)) {
@@ -143,8 +165,8 @@ function giocatore() {
   const b = mio || {};
   v.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Per ora si può giocare solo un umano. Puoi salvare la bozza e tornare quando vuoi: lo staff la vede solo quando la invii.</p>
   ${s === "da_correggere" ? `<div class="note" style="margin-bottom:20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
-  ${GUIDA}<form class="box" id="f" novalidate><h2>Chi è</h2><div class="grid">${BREVI.map(([k, l, t, m]) => `<label>${l}<input id="${k}" type="${t}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>
-  <h2 style="margin-bottom:14px">La sua storia</h2>${LUNGHI.map(([k, l, h, m, r]) => `<div class="f"><label>${l}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}">${esc(b[k])}</textarea></label><span class="hint" id="c-${k}"></span><span class="err" id="e-${k}"></span></div>`).join("")}
+  ${GUIDA}<form class="box" id="f" novalidate><p class="hint">Tutto è obbligatorio, tranne dove è scritto «facoltativo».</p>
+  ${GRUPPI.map(([t, d, c], i) => `<h2 class="gr">${t}</h2>${d ? `<p>${d}</p>` : ""}${i ? "" : `<div class="grid">${BREVI.map(([k, l, tp, m, es]) => `<label>${l}<input id="${k}" type="${tp}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} ${es ? `placeholder="${es}"` : ""} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>`}${c.map(([k, l, h, m, r, n, fac]) => `<div class="f"><label>${l}${fac ? ` <span class="fac">(facoltativo)</span>` : ""}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}">${esc(b[k])}</textarea></label><div class="sotto"><span class="hint" id="c-${k}"></span>${n ? `<a href="/guida#s${n}" target="_blank" rel="noopener" aria-label="Guida: ${l}">Vedi la guida</a>` : ""}</div><span class="err" id="e-${k}"></span></div>`).join("")}`).join("")}
   <div class="acts"><button class="main" type="submit">Invia allo staff</button><button type="button" id="bz">Salva bozza</button></div></form>`;
   const conta = () => LUNGHI.forEach(([k, , , m]) => $("#c-" + k).textContent = `${$("#" + k).value.length.toLocaleString("it-IT")} di ${m.toLocaleString("it-IT")} caratteri`);
   conta(); $("#f").oninput = () => { sporco = true; conta(); };
@@ -152,7 +174,7 @@ function giocatore() {
   const controlla = (v, invio) => {
     const e = {};
     if (v.eta !== null && (v.eta < 18 || v.eta > 90)) e.eta = "Tra 18 e 90 anni.";
-    if (invio) { for (const k of CAMPI) if (!v[k]) e[k] = "Da compilare."; if (v.nome && v.nome.length < 3) e.nome = "Troppo corto."; if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`; }
+    if (invio) { for (const k of CAMPI) if (!v[k] && !LIBERI.includes(k)) e[k] = "Da compilare."; if (v.nascita && v.eta && !e.eta && !annoOk(v)) e.nascita = `Siamo nel 1899: a ${v.eta} anni l'anno di nascita è ${1898 - v.eta} o ${1899 - v.eta}.`; if (v.nome && v.nome.length < 3) e.nome = "Troppo corto."; if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`; }
     for (const k of CAMPI) $("#e-" + k).textContent = e[k] || "";
     const p = CAMPI.find(k => e[k]); if (p) $("#" + p).focus(); return !p;
   };
