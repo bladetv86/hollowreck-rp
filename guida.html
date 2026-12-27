@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linee guida per il Background, Hollowreck RP</title>
+<meta name="description" content="Come scrivere il Background del tuo personaggio per Hollowreck RP, Le Cronache del Congedo.">
+<meta property="og:title" content="Linee guida per il Background">
+<meta property="og:description" content="Come scrivere il Background del tuo personaggio per Hollowreck RP.">
+<meta name="theme-color" content="#0b0d0c">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;1,400&family=Cormorant+SC:wght@600&display=swap">
+<link rel="stylesheet" href="scena.css">
+<style>
+:root{color-scheme:dark;--night:#0b0d0c;--panel:#141816;--line:#3b3a31;--gold:#e6c083;--pale:#efe4d0;--dim:#b9b09f;--viola:#c79bee}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--night);color:var(--pale);font:19px/1.55 Alegreya,Georgia,serif;-webkit-user-select:none;user-select:none}
+.fondo{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.fondo>div{--w:max(100vw,177.7vh);position:absolute;bottom:0;left:50%;width:var(--w);aspect-ratio:1672/941;margin-left:calc(var(--w)/-2)}
+.fondo>div>img,#fumo{position:absolute;inset:0;width:100%;height:100%}
+.fondo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(8,10,9,.5),rgba(8,10,9,.72))}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2{font-family:"Cormorant SC",Georgia,serif;font-weight:600;line-height:1.1;color:var(--gold);margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(25px,4vw,31px);margin-bottom:14px}
+h2 span{color:var(--viola);margin-right:12px}
+p{margin:0 0 12px}ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}li::marker{color:var(--gold)}
+header{padding:14px max(4vw,16px)}
+header a{color:var(--pale);text-decoration:none;font:600 22px "Cormorant SC",Georgia,serif}
+main{max-width:800px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+.lead{font-style:italic;font-size:21px;margin:12px 0 22px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,34px);margin-bottom:20px;scroll-margin-top:16px}
+.box>:last-child{margin-bottom:0}
+.forte{color:var(--gold);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:3px;border:1px solid var(--gold);background:var(--night);color:var(--gold);font-weight:700;font-size:18px;line-height:1.2;text-decoration:none}
+.btn.main{background:var(--gold);color:#1a1209}
+.indice{list-style:none;padding:0;columns:2;column-gap:28px}
+.indice li{break-inside:avoid;margin:0}
+.indice a{display:flex;gap:12px;padding:9px 0;color:var(--pale);text-decoration:none;line-height:1.3}
+.indice a:hover{color:var(--gold)}.indice b{color:var(--viola);flex:none;width:22px}
+#profilo{border-color:var(--gold)}
+@media(max-width:640px){.indice{columns:1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="fondo" aria-hidden="true"><div><img src="sfondo.jpg" alt=""><canvas id="fumo"></canvas></div></div>
+<header><a href="/">Hollowreck RP</a></header>
+<main>
+<h1>Linee guida per il Background</h1>
+<p class="lead">Prima di essere un sopravvissuto, eri qualcuno. Avevi un nome, una casa, dei legami, dei desideri. La Pestilenza ha cambiato il mondo, ma spetta a te decidere quanto abbia cambiato anche te.</p>
+<div class="acts"><a class="btn main" href="/bg">Scrivi il tuo BG</a><a class="btn" href="linee-guida-bg.pdf" download="Hollowreck_RP_Linee_Guida_Background.pdf">Scarica il PDF</a></div>
+<section class="box"><h2>La tua storia ha inizio</h2>
+<p>Benvenuto a Hollowreck.</p>
+<p>Siamo nel 1899, in una frontiera profondamente segnata dalla Pestilenza, dove le certezze di un tempo vacillano e la sopravvivenza rappresenta soltanto una delle tante sfide quotidiane.</p>
+<p>La creazione del Background costituisce il primo passo per dare vita al tuo personaggio. Non cerchiamo necessariamente protagonisti straordinari, eroi, criminali o individui dal passato tragico. Cerchiamo personaggi autentici, coerenti, umani nelle loro fragilità e capaci di evolversi attraverso le esperienze vissute in gioco.</p>
+<p class="forte">Il tuo passato sarà il punto di partenza della tua storia, non il suo destino.</p>
+</section>
+<nav class="box" aria-labelledby="ind"><h2 id="ind">Indice della guida</h2><ol class="indice"><li><a href="#s01"><b>01</b>Identità del personaggio</a></li><li><a href="#s02"><b>02</b>La vita prima della Pestilenza</a></li><li><a href="#s03"><b>03</b>L’avvento della Pestilenza</a></li><li><a href="#s04"><b>04</b>L’arrivo a Blackwater</a></li><li><a href="#s05"><b>05</b>Carattere</a></li><li><a href="#s06"><b>06</b>Paure e vulnerabilità</a></li><li><a href="#s07"><b>07</b>Incubi, ricordi e traumi</a></li><li><a href="#s08"><b>08</b>Punti di forza</a></li><li><a href="#s09"><b>09</b>Sogni, desideri e ambizioni</a></li><li><a href="#s10"><b>10</b>Legami</a></li><li><a href="#s11"><b>11</b>Limiti morali</a></li><li><a href="#s12"><b>12</b>Rapporto con l’ignoto e le credenze popolari</a></li><li><a href="#s13"><b>13</b>Oggetti e ricordi personali</a></li><li><a href="#s14"><b>14</b>Segreti e questioni irrisolte</a></li><li><a href="#regole"><b></b>Regole fondamentali per la stesura del Background</a></li><li><a href="#filosofia"><b></b>La nostra filosofia narrativa</a></li></ol></nav>
+<section class="box" id="s01"><h2><span>01</span>Identità del personaggio</h2>
+<p>Indica le informazioni fondamentali relative al tuo personaggio:</p>
+<ul><li>Nome e cognome.</li><li>Data di nascita ed età.</li><li>Luogo di nascita e provenienza.</li><li>Nazionalità.</li><li>Professione precedente alla Pestilenza.</li><li>Competenze ed eventuale istruzione ricevuta.</li><li>Condizione sociale ed economica.</li><li>Eventuali convinzioni religiose, spirituali o filosofiche.</li></ul>
+<p>Tutte le informazioni dovranno essere coerenti con il periodo storico e con l’ambientazione del server.</p>
+</section>
+<section class="box" id="s02"><h2><span>02</span>La vita prima della Pestilenza</h2>
+<p>Racconta chi fosse il tuo personaggio prima che il mondo cambiasse.</p>
+<p>Descrivi la sua infanzia, la famiglia, l’educazione, le esperienze lavorative e gli avvenimenti che hanno contribuito a formare la sua identità.</p>
+<p>Non è necessario raccontare ogni singolo anno della sua esistenza. Concentrati sugli avvenimenti significativi, sulle scelte compiute e sulle persone che hanno lasciato un segno nella sua vita.</p>
+<ul><li>Che tipo di vita conduceva?</li><li>Quali erano le sue abitudini?</li><li>Quali valori gli erano stati trasmessi?</li><li>Era soddisfatto della propria esistenza?</li><li>Aveva già conosciuto la perdita, la violenza o le difficoltà?</li><li>Che cosa considerava irrinunciabile?</li></ul>
+</section>
+<section class="box" id="s03"><h2><span>03</span>L’avvento della Pestilenza</h2>
+<p>La Pestilenza rappresenta uno degli eventi fondamentali dell’ambientazione di Hollowreck. A partire dai primi fenomeni del 1897, il mondo ha progressivamente assunto una forma differente, costringendo la popolazione ad adattarsi a una realtà sempre più incerta.</p>
+<p>Racconta come il tuo personaggio abbia vissuto questo cambiamento.</p>
+<ul><li>Dove si trovava quando iniziarono a circolare le prime notizie?</li><li>Come reagì ai racconti e agli avvenimenti legati alla Pestilenza?</li><li>Perse qualcuno o qualcosa di importante?</li><li>Dovette abbandonare la propria casa, il proprio lavoro o le proprie abitudini?</li><li>Come riuscì a sopravvivere?</li><li>Quale opinione si è costruito riguardo a ciò che sta accadendo?</li></ul>
+<p>Il personaggio potrà avere ipotesi, convinzioni personali e superstizioni, ma non potrà conoscere a priori la vera origine della Pestilenza o le risposte ai misteri dell’ambientazione.</p>
+<p class="forte">Queste conoscenze dovranno essere acquisite attraverso il gioco.</p>
+</section>
+<section class="box" id="s04"><h2><span>04</span>L’arrivo a Blackwater</h2>
+<p>Blackwater rappresenta il punto di partenza della tua esperienza all’interno di Hollowreck.</p>
+<p>In una frontiera profondamente segnata dalla Pestilenza, la città costituisce il luogo in cui inizierà un nuovo capitolo della vita del tuo personaggio, tra le difficoltà della sopravvivenza, la ricerca di nuove opportunità e le incertezze di un mondo ormai profondamente mutato.</p>
+<p>Descrivi le circostanze che hanno condotto il tuo personaggio a Blackwater, spiegando le motivazioni del suo arrivo o della sua permanenza in città.</p>
+<ul><li>È originario di Blackwater oppure proviene da altri territori?</li><li>Che cosa lo ha spinto a raggiungere la città?</li><li>È arrivato per scelta, necessità o per sfuggire a qualcosa?</li><li>Che cosa ha lasciato alle proprie spalle?</li><li>Viaggia da solo oppure ha legami con altre persone?</li><li>Cerca protezione, lavoro, risposte o una nuova opportunità?</li><li>Quali aspettative nutre nei confronti del proprio futuro?</li><li>Come affronta l’incertezza di questa nuova fase della sua esistenza?</li></ul>
+<p>Non è necessario che il personaggio provenga da una realtà tragica o che sia giunto in città in fuga dalla Pestilenza. Potrebbe essere un abitante del luogo, un viaggiatore, un commerciante, un lavoratore o semplicemente qualcuno alla ricerca di una nuova possibilità.</p>
+<p>Le motivazioni dovranno essere coerenti con il Background individuale, con il periodo storico e con la lore pubblica del server.</p>
+<p>Blackwater sarà il punto d’incontro di esistenze differenti, destinate a intrecciarsi attraverso le scelte, gli incontri e gli avvenimenti vissuti in gioco.</p>
+<p class="forte">Blackwater è il luogo in cui inizierà la tua storia, non necessariamente quello in cui troverai il tuo destino.</p>
+</section>
+<section class="box" id="profilo"><h2>Profilo psicologico e caratteriale</h2>
+<p>Le seguenti sezioni dovranno essere presenti nel Background e chiaramente distinguibili dal racconto della vita del personaggio.</p>
+</section>
+<section class="box" id="s05"><h2><span>05</span>Carattere</h2>
+<p>Descrivi la personalità del personaggio attraverso pregi, difetti, contraddizioni e inclinazioni reali.</p>
+<p>Evita definizioni superficiali come «freddo», «misterioso», «cattivo» o «solitario» senza spiegarne le motivazioni e le conseguenze.</p>
+<p>Indica come il personaggio tende a reagire:</p>
+<ul><li>Alla paura e al pericolo.</li><li>Alla rabbia e alla frustrazione.</li><li>Alla perdita e al dolore.</li><li>All’autorità.</li><li>Alla fiducia e al tradimento.</li><li>Al conflitto.</li><li>Alle situazioni che non riesce a comprendere o controllare.</li></ul>
+<p>Il personaggio può essere altruista, egoista, idealista, pragmatico, pacifico, violento o moralmente ambiguo. Nessuna di queste caratteristiche è obbligatoria o definitiva.</p>
+<p>La personalità potrà evolversi attraverso le esperienze vissute, purché i cambiamenti trovino una giustificazione narrativa.</p>
+</section>
+<section class="box" id="s06"><h2><span>06</span>Paure e vulnerabilità</h2>
+<p>Ogni personaggio dovrà possedere paure o vulnerabilità significative, coerenti con il proprio vissuto e capaci di influenzarne concretamente il comportamento.</p>
+<p>Possono essere fisiche, emotive o psicologiche. Alcuni esempi:</p>
+<ul><li>Paura della morte.</li><li>Paura dell’abbandono.</li><li>Paura del buio.</li><li>Paura dell’acqua.</li><li>Paura degli spazi chiusi.</li><li>Paura della solitudine.</li><li>Paura della malattia.</li><li>Paura della perdita del controllo.</li><li>Paura del fallimento.</li><li>Paura di perdere le persone amate.</li><li>Incapacità di fidarsi degli altri.</li></ul>
+<p>Non è necessario possedere fobie estreme. Anche una vulnerabilità apparentemente semplice può assumere un significato profondo all’interno di una situazione narrativa.</p>
+<p class="forte">Non esistono personaggi invulnerabili.</p>
+</section>
+<section class="box" id="s07"><h2><span>07</span>Incubi, ricordi e traumi</h2>
+<p>Indica eventuali esperienze traumatiche, ricordi particolarmente significativi o incubi ricorrenti legati al passato del personaggio o agli eventi della Pestilenza.</p>
+<p>Potrebbero essere associati a:</p>
+<ul><li>Una persona perduta.</li><li>Un luogo particolare.</li><li>Un senso di colpa.</li><li>Una promessa mai mantenuta.</li><li>Una scelta di cui si è pentito.</li><li>Un’esperienza inspiegabile.</li><li>Una paura che non è mai riuscito a superare.</li><li>Un suono, un profumo, un oggetto o un’immagine legati a un ricordo importante.</li></ul>
+<p>Non è obbligatorio creare un personaggio traumatizzato. Anche i ricordi felici, la nostalgia e i desideri irrealizzati possono rappresentare elementi narrativi di grande valore.</p>
+<p>Questa sezione permetterà al team narrativo di comprendere meglio il tuo personaggio e costruire esperienze coerenti con la sua storia, nel rispetto dei limiti del giocatore.</p>
+</section>
+<section class="box" id="s08"><h2><span>08</span>Punti di forza</h2>
+<p>Descrivi le qualità che permettono al personaggio di affrontare le difficoltà del mondo.</p>
+<p>Potrebbero essere:</p>
+<ul><li>Coraggio.</li><li>Intelligenza.</li><li>Empatia.</li><li>Determinazione.</li><li>Disciplina.</li><li>Carisma.</li><li>Capacità di adattamento.</li><li>Spirito di osservazione.</li><li>Abilità manuali.</li><li>Capacità diplomatiche.</li><li>Resistenza alle avversità.</li></ul>
+<p>Le competenze dovranno essere giustificate dal Background. Un personaggio non può eccellere in ogni ambito senza aver maturato esperienze adeguate.</p>
+<p class="forte">Possedere un talento non significa essere infallibili.</p>
+</section>
+<section class="box" id="s09"><h2><span>09</span>Sogni, desideri e ambizioni</h2>
+<p>Ogni personaggio dovrebbe desiderare qualcosa, indipendentemente dalla sua condizione iniziale.</p>
+<p>Potrebbe voler:</p>
+<ul><li>Ritrovare una persona scomparsa.</li><li>Ricostruire una famiglia.</li><li>Ottenere ricchezza o prestigio.</li><li>Comprendere la Pestilenza.</li><li>Cercare una cura.</li><li>Vendicare una perdita.</li><li>Riscattare i propri errori.</li><li>Ritrovare la propria casa.</li><li>Costruire qualcosa di duraturo.</li><li>Raggiungere una posizione di rilievo.</li><li>Trovare finalmente un luogo a cui appartenere.</li></ul>
+<p>Distingui, se possibile, tra un obiettivo immediato e un desiderio più profondo.</p>
+<p class="forte">Le ambizioni rappresentano una direzione narrativa, non un risultato garantito.</p>
+</section>
+<section class="box" id="s10"><h2><span>10</span>Legami</h2>
+<p>Indica quali persone abbiano maggiormente segnato la vita del personaggio.</p>
+<p>Possono essere familiari, amici, amori, rivali, maestri, conoscenti o persone perdute durante la Pestilenza.</p>
+<p>Descrivi la natura di questi rapporti e il significato che conservano nel presente.</p>
+<p>Non è necessario che queste figure siano presenti in gioco. Possono esistere attraverso ricordi, lettere, oggetti, motivazioni o questioni rimaste irrisolte.</p>
+<p>Eventuali legami con altri personaggi giocanti dovranno essere concordati con i rispettivi giocatori.</p>
+</section>
+<section class="box" id="s11"><h2><span>11</span>Limiti morali</h2>
+<p>In un mondo in cui sopravvivere diventa ogni giorno più difficile, le convinzioni morali possono essere messe a dura prova.</p>
+<p>Spiega che cosa il personaggio sarebbe disposto a fare per sopravvivere e quali azioni ritiene invece inaccettabili.</p>
+<ul><li>Ucciderebbe per proteggere qualcuno?</li><li>Ruberebbe del cibo per sopravvivere?</li><li>Sacrificherebbe i propri interessi per aiutare uno sconosciuto?</li><li>Abbandonerebbe qualcuno per salvare se stesso?</li><li>Perdonerebbe un tradimento?</li><li>Tradirebbe i propri principi per salvare una persona amata?</li><li>Crede che il fine possa giustificare i mezzi?</li></ul>
+<p>Non è necessario classificare il personaggio come buono o cattivo. Le sue scelte, le sue contraddizioni e il peso delle loro conseguenze contribuiranno a definirlo.</p>
+</section>
+<section class="box" id="s12"><h2><span>12</span>Rapporto con l’ignoto e le credenze popolari</h2>
+<p>La frontiera è da sempre attraversata da superstizioni, leggende, tradizioni spirituali e racconti tramandati di generazione in generazione.</p>
+<p>Descrivi il rapporto del tuo personaggio con tutto ciò che sfugge alla comprensione razionale.</p>
+<ul><li>È religioso, spirituale, superstizioso o scettico?</li><li>Crede nell’esistenza degli spiriti?</li><li>Considera le leggende semplici racconti popolari?</li><li>Si affida alla scienza per spiegare l’inspiegabile?</li><li>Ha mai partecipato a sedute spiritiche o conosciuto persone interessate all’occulto?</li><li>Possiede credenze tramandate dalla propria famiglia?</li><li>Come reagirebbe di fronte a un fenomeno apparentemente impossibile?</li></ul>
+<p class="forte">La conoscenza di una leggenda non equivale alla conoscenza della sua veridicità.</p>
+<p>Il personaggio potrà credere nell’esistenza del soprannaturale, ma non potrà possedere conoscenze certe, capacità, poteri o appartenenze soprannaturali non autorizzati dal team narrativo.</p>
+</section>
+<section class="box" id="s13"><h2><span>13</span>Oggetti e ricordi personali</h2>
+<p>Indica eventuali oggetti ai quali il personaggio attribuisce un particolare valore affettivo o simbolico.</p>
+<p>Potrebbe trattarsi di una fotografia, una lettera, un medaglione, un diario, un anello, un orologio, un libro o un ricordo appartenuto a una persona cara.</p>
+<p>Spiega perché quell’oggetto sia importante e che cosa rappresenti.</p>
+<p>Gli oggetti indicati nel Background non acquisiscono automaticamente proprietà soprannaturali e la loro effettiva disponibilità in gioco dipenderà dalle condizioni previste dal server.</p>
+</section>
+<section class="box" id="s14"><h2><span>14</span>Segreti e questioni irrisolte</h2>
+<p>Facoltativamente, indica se il tuo personaggio custodisce segreti, rimorsi, promesse infrante o questioni del passato che non ha ancora affrontato.</p>
+<p>Potrebbe esserci qualcosa che non ha mai confessato, una persona alla quale deve delle risposte o una verità che preferirebbe non ricordare.</p>
+<p>Questi elementi potranno costituire opportunità narrative future, senza che il loro sviluppo sia necessariamente immediato o garantito.</p>
+</section>
+<section class="box" id="regole"><h2>Regole fondamentali per la stesura del Background</h2>
+<ul><li>Rispetta il contesto storico del 1899 e la lore pubblica di Hollowreck.</li><li>Evita conoscenze, linguaggi, tecnologie e competenze incoerenti con l’epoca.</li><li>Non attribuire al personaggio conoscenze riservate al team narrativo.</li><li>Non introdurre autonomamente poteri, artefatti magici, origini soprannaturali o immunità alla Pestilenza.</li><li>Non stabilire legami, rivalità o appartenenze con organizzazioni e creature non ancora conosciute in gioco.</li><li>Non rendere il personaggio onnipotente, invulnerabile o competente in ogni disciplina.</li><li>Non risolvere nel Background i misteri fondamentali dell’ambientazione.</li><li>Distingui sempre le conoscenze del giocatore da quelle del personaggio.</li><li>Lascia spazio all’evoluzione, all’incertezza e alle conseguenze delle tue scelte.</li></ul>
+<p>Il passato di un personaggio non dovrà determinare obbligatoriamente il suo futuro. Le alleanze, le rivalità, le convinzioni e le relazioni potranno nascere, mutare o scomparire attraverso il roleplay.</p>
+</section>
+<section class="box" id="filosofia"><h2>La nostra filosofia narrativa</h2>
+<p>Hollowreck non è un mondo in cui sei chiamato a interpretare una storia già scritta.</p>
+<p>È un mondo che possiede un passato, dei misteri e delle ferite, ma il cui futuro sarà determinato da coloro che lo abiteranno.</p>
+<p>Non è necessario essere speciali per diventare importanti. Non è necessario possedere qualcosa di soprannaturale per lasciare un’impronta. Anche le azioni di una persona comune possono cambiare il destino di qualcuno, di una comunità o dell’intera frontiera.</p>
+<p>Costruisci un personaggio che abbia qualcosa da perdere, qualcosa in cui credere e qualcosa ancora da scoprire.</p>
+<p class="forte">Il resto della sua storia verrà scritto in gioco.</p>
+</section>
+<div class="acts"><a class="btn main" href="/bg">Scrivi il tuo BG</a><a class="btn" href="#">Torna all'inizio</a></div>
+</main>
+<script>
+for (const t of ["copy", "cut", "selectstart", "dragstart", "contextmenu"])
+  document.addEventListener(t, e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!el?.closest("a")) e.preventDefault(); });
+</script>
+<script src="fumo.js"></script>
+</body>
+</html>

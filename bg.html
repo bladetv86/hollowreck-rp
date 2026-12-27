@@ -47,6 +47,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}dt{col
 #demo{background:#3a2c14;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
 #demo button{min-height:44px;font-size:16px;padding:6px 14px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--pale);color:#1a1209;font-weight:700;padding:12px 20px;border-radius:3px}
+.guida{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.guida p{margin:4px 0 0}.guida a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border:1px solid var(--gold);border-radius:3px;color:var(--gold);font-weight:700;line-height:1.2;text-decoration:none}
 @media(max-width:760px){.staff,.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -109,6 +110,8 @@ async function carica() {
 }
 
 /* ---- schermate ---- */
+// si apre in un'altra scheda, così chi sta scrivendo non perde il testo
+const GUIDA = `<div class="box guida"><div><h2>Linee guida per il Background</h2><p>Leggile prima di scrivere: spiegano cosa raccontare e quali regole rispettare.</p></div><a href="/guida" target="_blank" rel="noopener">Leggi le linee guida</a></div>`;
 function testata() {
   $("#who").innerHTML = io ? `<span>${esc(io.nome)}</span><button id="esci">Esci</button>` : "";
   if (io) $("#esci").onclick = async () => { if (sb) await sb.auth.signOut(); io = mio = null; mostra(); };
@@ -117,7 +120,7 @@ function mostra() {
   testata(); sporco = false;
   if (!io) {
     app.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Chi arriva a Hollowreck porta con sé una storia. Raccontala qui: lo staff la legge e ti risponde su Discord.</p>
-    <div class="box"><h2>Prima, fatti riconoscere</h2><p class="lead">Accedi con l'account Discord che usi nel nostro server. Il sito vede solo il tuo nome e la tua email Discord.</p><button class="main" id="entra">Accedi con Discord</button></div>`;
+    ${GUIDA}    <div class="box"><h2>Prima, fatti riconoscere</h2><p class="lead">Accedi con l'account Discord che usi nel nostro server. Il sito vede solo il tuo nome e la tua email Discord.</p><button class="main" id="entra">Accedi con Discord</button></div>`;
     $("#entra").onclick = () => DEMO ? vai("player") : sb.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin + location.pathname } });
     return;
   }
@@ -140,7 +143,7 @@ function giocatore() {
   const b = mio || {};
   v.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Per ora si può giocare solo un umano. Puoi salvare la bozza e tornare quando vuoi: lo staff la vede solo quando la invii.</p>
   ${s === "da_correggere" ? `<div class="note" style="margin-bottom:20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
-  <form class="box" id="f" novalidate><h2>Chi è</h2><div class="grid">${BREVI.map(([k, l, t, m]) => `<label>${l}<input id="${k}" type="${t}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>
+  ${GUIDA}<form class="box" id="f" novalidate><h2>Chi è</h2><div class="grid">${BREVI.map(([k, l, t, m]) => `<label>${l}<input id="${k}" type="${t}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>
   <h2 style="margin-bottom:14px">La sua storia</h2>${LUNGHI.map(([k, l, h, m, r]) => `<div class="f"><label>${l}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}">${esc(b[k])}</textarea></label><span class="hint" id="c-${k}"></span><span class="err" id="e-${k}"></span></div>`).join("")}
   <div class="acts"><button class="main" type="submit">Invia allo staff</button><button type="button" id="bz">Salva bozza</button></div></form>`;
   const conta = () => LUNGHI.forEach(([k, , , m]) => $("#c-" + k).textContent = `${$("#" + k).value.length.toLocaleString("it-IT")} di ${m.toLocaleString("it-IT")} caratteri`);
