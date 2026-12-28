@@ -47,7 +47,16 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:14px 0}dt{col
 #demo{background:#3a2c14;padding:8px max(4vw,16px);display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:16px}
 #demo button{min-height:44px;font-size:16px;padding:6px 14px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:92vw;background:var(--pale);color:#1a1209;font-weight:700;padding:12px 20px;border-radius:3px}
-.gr{margin:34px 0 14px;padding-top:24px;border-top:1px solid var(--line)}form>.hint+.gr{margin-top:0;padding-top:0;border:0}.fac{font-weight:400;color:var(--dim)}
+.gr{margin:34px 0 14px;padding-top:24px;border-top:1px solid var(--line)}.detail>.gr:first-child,.detail>h2+.gr{margin-top:14px}.fac{font-weight:400;color:var(--dim)}
+.passi{max-width:760px;margin-inline:auto;scroll-margin-top:12px}.passi h1{font-size:clamp(25px,5vw,36px)}#num{white-space:nowrap}#intro{max-width:760px;margin-inline:auto}
+.barra{height:4px;background:var(--line);border-radius:2px;margin:14px 0 24px}.barra i{display:block;height:100%;background:var(--gold);border-radius:2px;transition:width .35s}
+section>h2{margin-bottom:16px;outline:0}label.f{margin-bottom:18px}::placeholder{color:#99917f;opacity:1}
+.nav{margin-top:26px}.nav #av{margin-left:auto}.gr button,.punto button{flex:none;min-height:44px;font-size:16px;padding:6px 14px}
+.punto{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px}
+.letto{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line);margin-top:28px;padding-top:20px}.letto input{flex:none;width:24px;height:24px;margin:2px 0 0;accent-color:var(--gold)}
+.link{display:flex;flex-wrap:wrap;gap:0 20px}.link a{color:var(--gold);font-size:16px;padding:10px 0}
+@media(prefers-reduced-motion:reduce){.barra i{transition:none}}
+@media(max-width:480px){.nav{display:grid;grid-template-columns:1fr 1fr}.nav #bz{order:3;grid-column:1/-1}.nav #ind[hidden]~#av{grid-column:1/-1}.nav #av{margin:0}dl{grid-template-columns:1fr}dd{margin-bottom:8px}}
 .sotto{display:flex;justify-content:space-between;align-items:center;gap:12px}.sotto a{color:var(--gold);font-size:16px;padding:10px 0;white-space:nowrap}
 .guida{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}.guida p{margin:4px 0 0}.guida a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border:1px solid var(--gold);border-radius:3px;color:var(--gold);font-weight:700;line-height:1.2;text-decoration:none}
 @media(max-width:760px){.staff,.grid{grid-template-columns:minmax(0,1fr)}}
@@ -67,29 +76,35 @@ const DEMO = !URL_SB, $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const STATI = { bozza: "Bozza", inviato: "In attesa dello staff", da_correggere: "Da correggere", approvato: "Approvato", rifiutato: "Non approvato" };
 // stesse sezioni delle linee guida (/guida): id, etichetta, tipo, massimo, esempio
-const BREVI = [["nome", "Nome e cognome", "text", 60], ["eta", "Età", "number"], ["nascita", "Data di nascita", "text", 40, "es. 14 marzo 1865"], ["origine", "Luogo di nascita e provenienza", "text", 80], ["nazionalita", "Nazionalità", "text", 60], ["mestiere", "Professione prima della Pestilenza", "text", 60], ["condizione", "Condizione sociale ed economica", "text", 120]];
+const BREVI = [["nome", "Nome e cognome del personaggio", "text", 60, "Nome completo"], ["nascita", "Data di nascita", "text", 40, "GG/MM/AAAA"], ["eta", "Età", "number", 0, "Da 18 a 90"], ["origine", "Luogo di nascita e provenienza", "text", 80, "Città, territorio o nazione"], ["mestiere", "Professione precedente alla Pestilenza", "text", 60, "Professione"], ["nazionalita", "Nazionalità", "text", 60, "Nazionalità"], ["condizione", "Condizione sociale ed economica", "text", 120, "es. artigiano, pochi risparmi"]];
+// i passaggi del modulo; la revisione è l'ultimo e si aggiunge da sola
 // id, etichetta, aiuto, massimo, righe, numero della sezione, facoltativo
 const GRUPPI = [
-  ["Identità del personaggio", "", [
+  ["Identità", [
     ["aspetto", "Aspetto", "Come appare a chi lo incontra per la prima volta: corporatura, segni, modo di vestire.", 1500, 4],
     ["competenze", "Competenze e istruzione", "Cosa sa fare e dove l'ha imparato. Deve essere coerente con il 1899.", 1500, 4, "01"],
     ["convinzioni", "Convinzioni", "Religiose, spirituali o filosofiche, se ne ha.", 1500, 3, "01", 1]]],
-  ["La sua storia", "", [
-    ["storia", "La vita prima della Pestilenza", "Infanzia, famiglia, educazione, lavoro e le scelte che lo hanno formato. Almeno 800 caratteri.", 12000, 14, "02"],
-    ["pestilenza", "L'avvento della Pestilenza", "Dov'era quando arrivarono le prime notizie, cosa ha perso, come è sopravvissuto. Non può conoscerne la vera origine.", 4000, 7, "03"],
+  ["Passato", [
+    ["storia", "La vita prima della Pestilenza", "Infanzia, famiglia, educazione, lavoro e le scelte che lo hanno formato. Almeno 800 caratteri.", 12000, 14, "02"]]],
+  ["Pestilenza", [
+    ["pestilenza", "L'avvento della Pestilenza", "Dov'era quando arrivarono le prime notizie, cosa ha perso, come è sopravvissuto. Non può conoscerne la vera origine.", 4000, 7, "03"]]],
+  ["Blackwater", [
     ["arrivo", "L'arrivo a Blackwater", "Perché è in città, cosa si è lasciato alle spalle, cosa cerca.", 4000, 6, "04"]]],
-  ["Profilo psicologico e caratteriale", "Queste sezioni vanno tenute separate dal racconto della sua vita.", [
+  ["Personalità", [
     ["carattere", "Carattere", "Pregi, difetti e contraddizioni. Come reagisce a paura, rabbia, perdita, autorità, tradimento e conflitto.", 4000, 6, "05"],
+    ["forza", "Punti di forza", "Le qualità che lo aiutano, giustificate da ciò che ha vissuto.", 2500, 4, "08"]]],
+  ["Vulnerabilità", [
     ["paure", "Paure e vulnerabilità", "Cosa teme e come questo cambia il suo comportamento. Nessuno è invulnerabile.", 2500, 4, "06"],
     ["ricordi", "Incubi, ricordi e traumi", "Anche ricordi felici o nostalgie: il trauma non è obbligatorio.", 2500, 4, "07", 1],
-    ["forza", "Punti di forza", "Le qualità che lo aiutano, giustificate da ciò che ha vissuto.", 2500, 4, "08"],
+    ["segreti", "Segreti e questioni irrisolte", "Qualcosa che non ha mai confessato o affrontato.", 2500, 3, "14", 1]]],
+  ["Ambizioni e legami", [
     ["ambizioni", "Sogni, desideri e ambizioni", "Un obiettivo immediato e, se c'è, un desiderio più profondo.", 2500, 4, "09"],
     ["legami", "Legami", "Le persone che lo hanno segnato. I legami con altri giocatori vanno concordati con loro.", 2500, 4, "10"],
+    ["oggetti", "Oggetti e ricordi personali", "Un oggetto a cui tiene e perché. Non può avere proprietà soprannaturali.", 2500, 3, "13", 1]]],
+  ["Moralità e ignoto", [
     ["limiti", "Limiti morali", "Cosa farebbe per sopravvivere e cosa non farebbe mai.", 2500, 4, "11"],
-    ["ignoto", "Rapporto con l'ignoto e le credenze popolari", "Religioso, superstizioso o scettico? Può credere al soprannaturale, non averne certezze o poteri.", 2500, 4, "12"],
-    ["oggetti", "Oggetti e ricordi personali", "Un oggetto a cui tiene e perché. Non può avere proprietà soprannaturali.", 2500, 3, "13", 1],
-    ["segreti", "Segreti e questioni irrisolte", "Qualcosa che non ha mai confessato o affrontato.", 2500, 3, "14", 1]]]];
-const LUNGHI = GRUPPI.flatMap(g => g[2]), LIBERI = LUNGHI.filter(c => c[6]).map(c => c[0]);
+    ["ignoto", "Rapporto con l'ignoto e le credenze popolari", "Religioso, superstizioso o scettico? Può credere al soprannaturale, non averne certezze o poteri.", 2500, 4, "12"]]]];
+const LUNGHI = GRUPPI.flatMap(g => g[1]), LIBERI = LUNGHI.filter(c => c[6]).map(c => c[0]);
 const CAMPI = [...BREVI, ...LUNGHI].map(c => c[0]);
 // nel 1899 l'età deve tornare con l'anno di nascita
 const annoOk = v => { const a = +(v.nascita.match(/\b1[789]\d\d\b/) || [])[0]; return a && [1899 - a, 1898 - a].includes(v.eta); };
@@ -154,7 +169,8 @@ function mostra() {
   if (io.staff) { $("#t1").onclick = () => { io.vista = ""; mostra(); }; $("#t2").onclick = () => { io.vista = "mio"; mostra(); }; }
   io.staff && io.vista !== "mio" ? staff() : giocatore();
 }
-const scheda = b => `<dl>${BREVI.slice(1).map(([k, l]) => `<dt>${l}</dt><dd>${esc(b[k]) || "—"}</dd>`).join("")}<dt>Razza</dt><dd>Umano</dd></dl>${GRUPPI.map(([t, , c]) => `<h2 class="gr">${t}</h2>${c.map(([k, l]) => `<h3>${l}</h3><div class="text${b[k] ? "" : " hint"}">${esc(b[k]) || "Non indicato"}</div>`).join("")}`).join("")}`;
+// con "mod" ogni sezione ha il pulsante per tornare a modificarla
+const scheda = (b, mod) => GRUPPI.map(([t, c], i) => `<div class="gr sotto"><h2>${t}</h2>${mod ? `<button type="button" data-p="${i}" aria-label="Modifica: ${t}">Modifica</button>` : ""}</div>${i ? "" : `<dl>${BREVI.map(([k, l]) => `<dt>${l}</dt><dd>${esc(b[k]) || "—"}</dd>`).join("")}<dt>Razza</dt><dd>Umano</dd></dl>`}${c.map(([k, l]) => `<h3>${l}</h3><div class="text${b[k] ? "" : " hint"}">${esc(b[k]) || "Non indicato"}</div>`).join("")}`).join("");
 function giocatore() {
   const v = $("#v"), s = mio?.stato;
   if (s && !["bozza", "da_correggere"].includes(s)) {
@@ -162,30 +178,69 @@ function giocatore() {
     v.innerHTML = `<h1>${esc(mio.nome)}</h1><p class="lead"><span class="st ${s}">${STATI[s]}.</span> ${t}</p>${mio.nota ? `<div class="note" style="margin-bottom:20px"><b>Nota dello staff</b><div class="text">${esc(mio.nota)}</div></div>` : ""}<div class="box detail">${scheda(mio)}</div>`;
     return;
   }
-  const b = mio || {};
-  v.innerHTML = `<h1>Scrivi il tuo BG</h1><p class="lead">Per ora si può giocare solo un umano. Puoi salvare la bozza e tornare quando vuoi: lo staff la vede solo quando la invii.</p>
-  ${s === "da_correggere" ? `<div class="note" style="margin-bottom:20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
-  ${GUIDA}<form class="box" id="f" novalidate><p class="hint">Tutto è obbligatorio, tranne dove è scritto «facoltativo».</p>
-  ${GRUPPI.map(([t, d, c], i) => `<h2 class="gr">${t}</h2>${d ? `<p>${d}</p>` : ""}${i ? "" : `<div class="grid">${BREVI.map(([k, l, tp, m, es]) => `<label>${l}<input id="${k}" type="${tp}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} ${es ? `placeholder="${es}"` : ""} value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}</div>`}${c.map(([k, l, h, m, r, n, fac]) => `<div class="f"><label>${l}${fac ? ` <span class="fac">(facoltativo)</span>` : ""}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}">${esc(b[k])}</textarea></label><div class="sotto"><span class="hint" id="c-${k}"></span>${n ? `<a href="/guida#s${n}" target="_blank" rel="noopener" aria-label="Guida: ${l}">Vedi la guida</a>` : ""}</div><span class="err" id="e-${k}"></span></div>`).join("")}`).join("")}
-  <div class="acts"><button class="main" type="submit">Invia allo staff</button><button type="button" id="bz">Salva bozza</button></div></form>`;
+  const b = mio || {}, N = GRUPPI.length + 1, chiavi = i => [...(i ? [] : BREVI), ...GRUPPI[i][1]].map(c => c[0]);
+  v.innerHTML = `${s === "da_correggere" ? `<div class="note" style="margin:0 0 20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
+  <div id="intro"><p class="lead">Per ora si può giocare solo un umano. La bozza si salva a ogni passaggio: puoi fermarti e riprendere quando vuoi. Lo staff la vede solo quando la invii. Tutto è obbligatorio, tranne dove è scritto «facoltativo».</p>${GUIDA}</div>
+  <form class="box passi" id="f" novalidate><div class="sotto"><h1>Crea il tuo personaggio</h1><span class="hint" id="num"></span></div>
+  <div class="barra" id="barra" role="progressbar" aria-label="Avanzamento" aria-valuemin="1" aria-valuemax="${N}"><i></i></div>
+  ${GRUPPI.map(([t, c], i) => `<section data-s="${i}" hidden><h2 tabindex="-1">${t}</h2>${i ? "" : BREVI.map(([k, l, tp, m, es]) => `<label class="f">${l}<input id="${k}" type="${tp}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} placeholder="${es}" value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}${c.map(([k, l, h, m, r, n, fac]) => `<div class="f"><label>${l}${fac ? ` <span class="fac">(facoltativo)</span>` : ""}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}" placeholder="Raccontaci qualcosa del tuo personaggio…">${esc(b[k])}</textarea></label><div class="sotto"><span class="hint" id="c-${k}"></span>${n ? `<a href="/guida#s${n}" target="_blank" rel="noopener" aria-label="Guida: ${l}">Vedi la guida</a>` : ""}</div><span class="err" id="e-${k}"></span></div>`).join("")}</section>`).join("")}
+  <section data-s="${N - 1}" hidden><h2 tabindex="-1">Revisione</h2><p>Controlla le informazioni inserite prima di sottoporre il tuo Background allo staff.</p><div id="manca"></div><div class="detail" id="riep"></div>
+  <div class="letto"><input type="checkbox" id="letto"><span><label for="letto">Ho letto la lore pubblica e le linee guida del server.</label><span class="link"><a href="/archivio" target="_blank" rel="noopener">Apri la lore</a><a href="/guida" target="_blank" rel="noopener">Apri le linee guida</a></span></span></div></section>
+  <div class="acts nav"><button type="button" id="ind">Indietro</button><button type="button" id="bz">Salva bozza</button><button class="main" type="submit" id="av"></button></div></form>`;
   const conta = () => LUNGHI.forEach(([k, , , m]) => $("#c-" + k).textContent = `${$("#" + k).value.length.toLocaleString("it-IT")} di ${m.toLocaleString("it-IT")} caratteri`);
-  conta(); $("#f").oninput = () => { sporco = true; conta(); };
   const leggi = () => Object.fromEntries(CAMPI.map(k => [k, k === "eta" ? (parseInt($("#eta").value, 10) || null) : $("#" + k).value.trim()]));
-  const controlla = (v, invio) => {
+  const errEta = v => v.eta !== null && (v.eta < 18 || v.eta > 90);
+  const errori = v => {
     const e = {};
-    if (v.eta !== null && (v.eta < 18 || v.eta > 90)) e.eta = "Tra 18 e 90 anni.";
-    if (invio) { for (const k of CAMPI) if (!v[k] && !LIBERI.includes(k)) e[k] = "Da compilare."; if (v.nascita && v.eta && !e.eta && !annoOk(v)) e.nascita = `Siamo nel 1899: a ${v.eta} anni l'anno di nascita è ${1898 - v.eta} o ${1899 - v.eta}.`; if (v.nome && v.nome.length < 3) e.nome = "Troppo corto."; if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`; }
-    for (const k of CAMPI) $("#e-" + k).textContent = e[k] || "";
-    const p = CAMPI.find(k => e[k]); if (p) $("#" + p).focus(); return !p;
+    for (const k of CAMPI) if (!v[k] && !LIBERI.includes(k)) e[k] = "Da compilare.";
+    if (errEta(v)) e.eta = "Tra 18 e 90 anni.";
+    if (v.nascita && v.eta && !e.eta && !annoOk(v)) e.nascita = `Siamo nel 1899: a ${v.eta} anni l'anno di nascita è ${1898 - v.eta} o ${1899 - v.eta}.`;
+    if (v.nome && v.nome.length < 3) e.nome = "Troppo corto.";
+    if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`;
+    return e;
   };
+  const segna = e => { for (const k of CAMPI) $("#e-" + k).textContent = e[k] || ""; };
+  const primo = e => GRUPPI.findIndex((_, i) => chiavi(i).some(k => e[k]));
+  const NOMI = Object.fromEntries([...BREVI, ...LUNGHI]);
+  let passo = 0, visti = false, occupato = false;
+  const pronto = () => $("#av").disabled = occupato || (passo === N - 1 && (!$("#letto").checked || primo(errori(leggi())) >= 0));
+  const vaiA = (i, fuoco = true) => {
+    passo = i;
+    document.querySelectorAll("#f section").forEach(x => x.hidden = +x.dataset.s !== i);
+    $("#intro").hidden = i > 0; $("#ind").hidden = !i;
+    $("#num").textContent = `${i + 1} di ${N}`;
+    $("#barra").setAttribute("aria-valuenow", i + 1); $("#barra i").style.width = `${(i + 1) / N * 100}%`;
+    $("#av").textContent = i === N - 1 ? "Invia allo staff" : "Avanti";
+    if (i === N - 1) {
+      const v = leggi(), e = errori(v); visti = true; segna(e);
+      $("#riep").innerHTML = scheda(v, true);
+      $("#manca").innerHTML = primo(e) < 0 ? "" : `<div class="note"><b>Prima di inviare, sistema questi punti</b>${GRUPPI.map(([t], g) => { const k = chiavi(g).filter(x => e[x]); return k.length ? `<div class="punto"><span><b>${t}:</b> ${k.map(x => `${NOMI[x]}${e[x] === "Da compilare." ? "" : ` (${e[x].replace(/\.$/, "")})`}`).join(", ")}</span><button type="button" data-p="${g}" aria-label="Completa: ${t}">Completa</button></div>` : ""; }).join("")}</div>`;
+      document.querySelectorAll("#f [data-p]").forEach(x => x.onclick = () => vaiA(+x.dataset.p));
+    }
+    pronto();
+    if (fuoco) { $(`#f section[data-s="${i}"] h2`).focus({ preventScroll: true }); $("#f").scrollIntoView(); }
+  };
+  conta(); $("#f").oninput = e => { if (e.target.id !== "letto") { sporco = true; conta(); if (visti) segna(errori(leggi())); } pronto(); };
+  // salva e dice se è andata bene; un'età impossibile si corregge subito
   const via = async stato => {
-    const v = leggi(); if (!controlla(v, stato === "inviato")) return;
-    const bt = document.querySelectorAll("#f button"); bt.forEach(x => x.disabled = true);
-    try { await salva(v, stato); sporco = false; if (stato === "inviato") { mostra(); scrollTo(0, 0); say("BG inviato allo staff."); } else say("Bozza salvata."); } catch (x) { say(x.message); }
-    bt.forEach(x => x.disabled = false);
+    const v = leggi();
+    if (errEta(v)) { vaiA(0); $("#e-eta").textContent = "Tra 18 e 90 anni."; $("#eta").focus(); return "eta"; }
+    const bt = document.querySelectorAll("#f button"); occupato = true; bt.forEach(x => x.disabled = true); sporco = false;
+    try { await salva(v, stato); return "ok"; } catch (x) { sporco = true; say(x.message); return "no"; }
+    finally { occupato = false; bt.forEach(x => x.disabled = false); pronto(); }
   };
-  $("#f").onsubmit = e => { e.preventDefault(); via("inviato"); };
-  $("#bz").onclick = () => via(s === "da_correggere" ? "da_correggere" : "bozza");
+  const BOZZA = s === "da_correggere" ? "da_correggere" : "bozza";
+  $("#f").onsubmit = async e => {
+    e.preventDefault(); if (occupato || $("#av").disabled) return;
+    if (passo === N - 1) { if (await via("inviato") === "ok") { mostra(); scrollTo(0, 0); say("BG inviato allo staff."); } return; }
+    const da = passo;
+    if (sporco && await via(BOZZA) === "eta") return;
+    vaiA(da + 1);
+  };
+  $("#ind").onclick = () => vaiA(passo - 1);
+  $("#bz").onclick = async () => { if (await via(BOZZA) === "ok") say("Bozza salvata."); };
+  // chi riprende una bozza riparte dal primo passaggio incompleto
+  const p = mio ? primo(errori(leggi())) : 0; vaiA(p < 0 ? N - 1 : p, false);
 }
 function staff() {
   const F = ["inviato", "da_correggere", "approvato", "rifiutato"], l = tutti.filter(b => b.stato === filtro), b = l.find(x => x.id === scelto) || l[0];
