@@ -105,6 +105,7 @@ const GRUPPI = [
     ["limiti", "Limiti morali", "Cosa farebbe per sopravvivere e cosa non farebbe mai.", 2500, 4, "11"],
     ["ignoto", "Rapporto con l'ignoto e le credenze popolari", "Religioso, superstizioso o scettico? Può credere al soprannaturale, non averne certezze o poteri.", 2500, 4, "12"]]]];
 const LUNGHI = GRUPPI.flatMap(g => g[1]), LIBERI = LUNGHI.filter(c => c[6]).map(c => c[0]);
+const MINIMO = 1500; // caratteri in tutto il BG, sommando i testi lunghi
 const CAMPI = [...BREVI, ...LUNGHI].map(c => c[0]);
 // nel 1899 l'età deve tornare con l'anno di nascita
 const annoOk = v => { const a = +(v.nascita.match(/\b1[789]\d\d\b/) || [])[0]; return a && [1899 - a, 1898 - a].includes(v.eta); };
@@ -180,11 +181,11 @@ function giocatore() {
   }
   const b = mio || {}, N = GRUPPI.length + 1, chiavi = i => [...(i ? [] : BREVI), ...GRUPPI[i][1]].map(c => c[0]);
   v.innerHTML = `${s === "da_correggere" ? `<div class="note" style="margin:0 0 20px"><b>Lo staff ti chiede una correzione</b><div class="text">${esc(b.nota)}</div></div>` : ""}
-  <div id="intro"><p class="lead">Per ora si può giocare solo un umano. La bozza si salva a ogni passaggio: puoi fermarti e riprendere quando vuoi. Lo staff la vede solo quando la invii. Tutto è obbligatorio, tranne dove è scritto «facoltativo».</p>${GUIDA}</div>
+  <div id="intro"><p class="lead">Per ora si può giocare solo un umano. La bozza si salva a ogni passaggio: puoi fermarti e riprendere quando vuoi. Lo staff la vede solo quando la invii. Tutto è obbligatorio, tranne dove è scritto «facoltativo». In totale il BG deve avere almeno ${MINIMO.toLocaleString("it-IT")} caratteri, sommando i testi di tutti i passaggi.</p>${GUIDA}</div>
   <form class="box passi" id="f" novalidate><div class="sotto"><h1>Crea il tuo personaggio</h1><span class="hint" id="num"></span></div>
   <div class="barra" id="barra" role="progressbar" aria-label="Avanzamento" aria-valuemin="1" aria-valuemax="${N}"><i></i></div>
   ${GRUPPI.map(([t, c], i) => `<section data-s="${i}" hidden><h2 tabindex="-1">${t}</h2>${i ? "" : BREVI.map(([k, l, tp, m, es]) => `<label class="f">${l}<input id="${k}" type="${tp}" ${m ? `maxlength="${m}"` : `min="18" max="90" inputmode="numeric"`} placeholder="${es}" value="${esc(b[k])}"><span class="err" id="e-${k}"></span></label>`).join("")}${c.map(([k, l, h, m, r, n, fac]) => `<div class="f"><label>${l}${fac ? ` <span class="fac">(facoltativo)</span>` : ""}<span class="hint">${h}</span><textarea id="${k}" rows="${r}" maxlength="${m}" placeholder="Raccontaci qualcosa del tuo personaggio…">${esc(b[k])}</textarea></label><div class="sotto"><span class="hint" id="c-${k}"></span>${n ? `<a href="/guida#s${n}" target="_blank" rel="noopener" aria-label="Guida: ${l}">Vedi la guida</a>` : ""}</div><span class="err" id="e-${k}"></span></div>`).join("")}</section>`).join("")}
-  <section data-s="${N - 1}" hidden><h2 tabindex="-1">Revisione</h2><p>Controlla le informazioni inserite prima di sottoporre il tuo Background allo staff.</p><div id="manca"></div><div class="detail" id="riep"></div>
+  <section data-s="${N - 1}" hidden><h2 tabindex="-1">Revisione</h2><p>Controlla le informazioni inserite prima di sottoporre il tuo Background allo staff.</p><p id="tot"></p><div id="manca"></div><div class="detail" id="riep"></div>
   <div class="letto"><input type="checkbox" id="letto"><span><label for="letto">Ho letto la lore pubblica e le linee guida del server.</label><span class="link"><a href="/archivio" target="_blank" rel="noopener">Apri la lore</a><a href="/guida" target="_blank" rel="noopener">Apri le linee guida</a></span></span></div></section>
   <div class="acts nav"><button type="button" id="ind">Indietro</button><button type="button" id="bz">Salva bozza</button><button class="main" type="submit" id="av"></button></div></form>`;
   const conta = () => LUNGHI.forEach(([k, , , m]) => $("#c-" + k).textContent = `${$("#" + k).value.length.toLocaleString("it-IT")} di ${m.toLocaleString("it-IT")} caratteri`);
@@ -199,11 +200,12 @@ function giocatore() {
     if (v.storia && v.storia.length < 800) e.storia = `Mancano ancora ${800 - v.storia.length} caratteri.`;
     return e;
   };
+  const lungo = v => LUNGHI.reduce((n, [k]) => n + v[k].length, 0);
   const segna = e => { for (const k of CAMPI) $("#e-" + k).textContent = e[k] || ""; };
   const primo = e => GRUPPI.findIndex((_, i) => chiavi(i).some(k => e[k]));
   const NOMI = Object.fromEntries([...BREVI, ...LUNGHI]);
   let passo = 0, visti = false, occupato = false;
-  const pronto = () => $("#av").disabled = occupato || (passo === N - 1 && (!$("#letto").checked || primo(errori(leggi())) >= 0));
+  const pronto = () => $("#av").disabled = occupato || (passo === N - 1 && (!$("#letto").checked || primo(errori(leggi())) >= 0 || lungo(leggi()) < MINIMO));
   const vaiA = (i, fuoco = true) => {
     passo = i;
     document.querySelectorAll("#f section").forEach(x => x.hidden = +x.dataset.s !== i);
@@ -213,6 +215,9 @@ function giocatore() {
     $("#av").textContent = i === N - 1 ? "Invia allo staff" : "Avanti";
     if (i === N - 1) {
       const v = leggi(), e = errori(v); visti = true; segna(e);
+      const n = lungo(v), it = x => x.toLocaleString("it-IT");
+      $("#tot").className = "st " + (n < MINIMO ? "rifiutato" : "approvato");
+      $("#tot").textContent = n < MINIMO ? `Il BG è lungo ${it(n)} caratteri: ne mancano ${it(MINIMO - n)} per arrivare al minimo di ${it(MINIMO)}. Puoi aggiungerli in qualsiasi sezione.` : `Il BG è lungo ${it(n)} caratteri: il minimo di ${it(MINIMO)} è raggiunto.`;
       $("#riep").innerHTML = scheda(v, true);
       $("#manca").innerHTML = primo(e) < 0 ? "" : `<div class="note"><b>Prima di inviare, sistema questi punti</b>${GRUPPI.map(([t], g) => { const k = chiavi(g).filter(x => e[x]); return k.length ? `<div class="punto"><span><b>${t}:</b> ${k.map(x => `${NOMI[x]}${e[x] === "Da compilare." ? "" : ` (${e[x].replace(/\.$/, "")})`}`).join(", ")}</span><button type="button" data-p="${g}" aria-label="Completa: ${t}">Completa</button></div>` : ""; }).join("")}</div>`;
       document.querySelectorAll("#f [data-p]").forEach(x => x.onclick = () => vaiA(+x.dataset.p));
