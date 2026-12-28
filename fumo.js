@@ -145,6 +145,71 @@ void main(){
     }
   }
 
+  /* ---- il viandante: percorre la strada con la lanterna e svanisce verso il bosco ---- */
+  const via_c = $("#viandante");
+  if (via_c) {
+    const X0 = 690, Y0 = 730, LW = 330, LH = 211, ORIZZONTE = 787; // riquadro della foto coperto dalla tela
+    const DURATA = 70, PAUSA = 22, INIZIO = 1.5;                  // secondi: cammino, strada vuota, attesa all'ingresso
+    // la strada nella foto: [altezza y dei piedi, x]
+    const STRADA = [[952, 934], [925, 918], [905, 903], [880, 874], [862, 838], [849, 806], [839, 794], [830, 806], [822, 840], [814, 879], [808, 902], [803.5, 909], [800, 899], [796.5, 878]];
+    const dove = y => { let i = 0; while (i < STRADA.length - 2 && y < STRADA[i + 1][0]) i++;
+      const p = k => STRADA[Math.max(0, Math.min(STRADA.length - 1, k))], [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], t = (b[0] - y) / (b[0] - c[0]);
+      return .5 * (2 * b[1] + (c[1] - a[1]) * t + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * t * t + (3 * b[1] - a[1] - 3 * c[1] + d[1]) * t * t * t); };
+    const g = via_c.getContext("2d"), LONTANO = 1 / (796.5 - ORIZZONTE), VICINO = 1 / (952 - ORIZZONTE);
+    let da = null, salta = 0, vuota = true;
+    const uomo = (passo, luce) => { // alto 1, piedi in (0,0), visto di spalle
+      const s1 = Math.sin(passo), c1 = Math.cos(passo), su = -.012 * Math.abs(c1), lato = s1 * .012;
+      const tinta = g.createLinearGradient(-.17, 0, .17, 0); tinta.addColorStop(0, "#3d2852"); tinta.addColorStop(.26, "#120d17"); tinta.addColorStop(.62, "#120e0c"); tinta.addColorStop(1, "#4a2f1a");
+      g.fillStyle = g.strokeStyle = tinta; g.lineCap = g.lineJoin = "round";
+      for (const [v, q] of [[-1, s1], [1, -s1]]) { // gambe: quella che resta indietro alza il tacco
+        const alza = Math.max(0, q) * .075, x = v * .048;
+        g.lineWidth = .068; g.beginPath(); g.moveTo(x + lato, -.46 + su); g.lineTo(x * 1.1, -.24 - alza * .5); g.stroke();
+        g.lineWidth = .058; g.beginPath(); g.moveTo(x * 1.1, -.24 - alza * .5); g.lineTo(x * 1.15, -.05 - alza); g.stroke();
+        g.beginPath(); g.ellipse(x * 1.25, -.022 - alza, .037, .024 + alza * .25, 0, 0, 7); g.fill();
+      }
+      g.save(); g.translate(lato, su);
+      g.lineWidth = .062; g.beginPath(); g.moveTo(-.125, -.765); g.quadraticCurveTo(-.185, -.62, -.165 - c1 * .012, -.47 + c1 * .025); g.stroke(); // braccio libero
+      g.beginPath(); g.moveTo(.125, -.765); g.quadraticCurveTo(.2, -.64, .2, -.5); g.stroke(); // braccio con la lanterna
+      const o = s1 * .022; // spolverino, l'orlo segue il passo
+      g.beginPath(); g.moveTo(-.05, -.845); g.quadraticCurveTo(-.15, -.83, -.158, -.745); g.quadraticCurveTo(-.125, -.6, -.112, -.53); g.quadraticCurveTo(-.15, -.36, -.158 + o, -.2);
+      g.quadraticCurveTo(-.08 + o, -.175, -.012 + o, -.19); g.lineTo(0, -.36); g.lineTo(.014 + o, -.19); g.quadraticCurveTo(.09 + o, -.17, .16 + o, -.205);
+      g.quadraticCurveTo(.15, -.36, .112, -.53); g.quadraticCurveTo(.125, -.6, .158, -.745); g.quadraticCurveTo(.15, -.83, .05, -.845); g.closePath(); g.fill();
+      g.lineWidth = .006; g.strokeStyle = "rgba(190,170,150,.22)"; g.beginPath(); g.moveTo(-.105, -.54); g.quadraticCurveTo(0, -.525, .105, -.54); g.moveTo(0, -.52); g.lineTo(0, -.37); g.stroke(); // martingala e spacco
+      g.fillStyle = tinta; g.beginPath(); g.ellipse(0, -.875, .05, .06, 0, 0, 7); g.fill(); // testa e cappello
+      g.beginPath(); g.ellipse(0, -.912, .132, .026, s1 * .03, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(-.07, -.915); g.quadraticCurveTo(-.072, -.99, -.045, -1); g.quadraticCurveTo(0, -.98, .045, -1); g.quadraticCurveTo(.072, -.99, .07, -.915); g.closePath(); g.fill();
+      // bordo illuminato dalla lanterna
+      g.strokeStyle = `rgba(255,176,90,${.38 * luce})`; g.lineWidth = .009; g.beginPath(); g.moveTo(.156, -.74); g.quadraticCurveTo(.125, -.6, .112, -.53); g.quadraticCurveTo(.15, -.36, .158 + o, -.21); g.stroke();
+      const d = Math.sin(passo - .6) * .16; // lanterna che dondola
+      g.translate(.2, -.49); g.rotate(d); g.scale(1.3, 1.3); g.strokeStyle = "#1a1410"; g.lineWidth = .01; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, .045); g.stroke();
+      g.fillStyle = "#1a1410"; g.fillRect(-.03, .04, .06, .018); g.fillRect(-.032, .13, .064, .018); g.fillStyle = `rgba(255,${190 + 40 * luce | 0},120,1)`; g.fillRect(-.022, .058, .044, .072);
+      g.restore();
+      return [.2 + lato - Math.sin(d) * .095, -.49 + su + .095];
+    };
+    const alone = (x, y, r, a, k = 1) => { g.save(); g.translate(x, y); g.scale(1, k); const q = g.createRadialGradient(0, 0, 0, 0, 0, r); q.addColorStop(0, `rgba(255,190,105,${a})`); q.addColorStop(.3, `rgba(255,150,60,${a * .35})`); q.addColorStop(1, "rgba(255,130,40,0)"); g.fillStyle = q; g.fillRect(-r, -r, r * 2, r * 2); g.restore(); };
+    cicli.push(s => {
+      if (inAnteprima() || !via_c.clientWidth || (salta ^= 1)) return;
+      if (da === null) da = s + INIZIO;
+      const t = (s - da) % (DURATA + PAUSA) / DURATA;
+      if (t < 0 || t >= 1) { if (!vuota) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, via_c.width, via_c.height); vuota = true; } return; }
+      const w = Math.round(via_c.clientWidth * Math.min(2, devicePixelRatio || 1)), h = Math.round(w * LH / LW);
+      if (via_c.width !== w) { via_c.width = w; via_c.height = h; }
+      vuota = false;
+      // la distanza cresce in modo regolare, quindi sullo schermo rallenta allontanandosi, come nella realtà
+      const prof = VICINO + (LONTANO - VICINO) * Math.pow(t, 1.75), y = ORIZZONTE + 1 / prof, alto = (y - ORIZZONTE) * .98, x = dove(y), k = w / LW;
+      const nebbia = Math.min(1, Math.max(0, (t - .5) / .5)), vis = Math.min(1, t * 14) * Math.min(1, (1 - t) * 7), luce = .8 + .2 * liscio(s * 5, 3);
+      g.setTransform(k, 0, 0, k, -X0 * k, -Y0 * k); g.clearRect(X0, Y0, LW, LH);
+      g.globalAlpha = vis; g.globalCompositeOperation = "source-over";
+      g.save(); g.translate(x, y); g.scale(alto, alto);
+      g.save(); g.scale(1, .2); const om = g.createRadialGradient(0, 0, 0, 0, 0, .26); om.addColorStop(0, "rgba(0,0,0,.6)"); om.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = om; g.fillRect(-.3, -.3, .6, .6); g.restore();
+      alone(.18, .02, 1.05, .6 * luce, .24); // chiarore sul fango
+      g.globalAlpha = vis * (1 - nebbia * .45);
+      const [lx, ly] = uomo(s * 5.6, luce);
+      g.globalAlpha = vis; g.globalCompositeOperation = "lighter"; alone(lx, ly, .62 + nebbia * .8, luce); alone(lx, ly, .13 + nebbia * .2, luce);
+      g.restore();
+    });
+  }
+
   /* ---- rintocco: creato dal browser, nessun file audio ---- */
   // [altezza rispetto alla nota, forza, durata in secondi]: i suoni parziali tipici di una campana di bronzo
   const PARZIALI = [[.5, .5, 5.5], [1, .6, 4.2], [1.003, .3, 4], [1.19, .5, 3], [1.5, .22, 2.3], [2, .55, 2], [2.52, .2, 1.2], [3.01, .2, .9], [4.17, .13, .55], [5.43, .08, .35]];
