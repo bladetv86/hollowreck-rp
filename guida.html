@@ -24,9 +24,7 @@ h1,h2{font-family:"Cormorant SC",Georgia,serif;font-weight:600;line-height:1.1;c
 h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(25px,4vw,31px);margin-bottom:14px}
 h2 span{color:var(--viola);margin-right:12px}
 p{margin:0 0 12px}ul{margin:0 0 14px;padding-left:22px}li{margin-bottom:4px}li::marker{color:var(--gold)}
-header{padding:14px max(4vw,16px)}
-header a{color:var(--pale);text-decoration:none;font:600 22px "Cormorant SC",Georgia,serif}
-main{max-width:800px;margin:0 auto;padding:24px max(4vw,16px) 64px}
+main{max-width:800px;margin:0 auto;padding:clamp(32px,7vh,64px) max(4vw,16px) 64px}
 .lead{font-style:italic;font-size:21px;margin:12px 0 22px}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:clamp(18px,4vw,34px);margin-bottom:20px;scroll-margin-top:16px}
 .box>:last-child{margin-bottom:0}
@@ -45,11 +43,10 @@ main{max-width:800px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 </head>
 <body>
 <div class="fondo" aria-hidden="true"><div><img src="sfondo.jpg" alt=""><canvas id="fumo"></canvas></div></div>
-<header><a href="/">Hollowreck RP</a></header>
 <main>
 <h1>Linee guida per il Background</h1>
 <p class="lead">Prima di essere un sopravvissuto, eri qualcuno. Avevi un nome, una casa, dei legami, dei desideri. La Pestilenza ha cambiato il mondo, ma spetta a te decidere quanto abbia cambiato anche te.</p>
-<div class="acts"><a class="btn main" href="/bg">Scrivi il tuo BG</a></div>
+<div class="acts"><a class="btn" href="/">Torna alla home</a></div>
 <section class="box"><h2>La tua storia ha inizio</h2>
 <p>Benvenuto a Hollowreck.</p>
 <p>Siamo nel 1899, in una frontiera profondamente segnata dalla Pestilenza, dove le certezze di un tempo vacillano e la sopravvivenza rappresenta soltanto una delle tante sfide quotidiane.</p>
@@ -166,7 +163,7 @@ main{max-width:800px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 <p>Costruisci un personaggio che abbia qualcosa da perdere, qualcosa in cui credere e qualcosa ancora da scoprire.</p>
 <p class="forte">Il resto della sua storia verrà scritto in gioco.</p>
 </section>
-<div class="acts"><a class="btn main" href="/bg">Scrivi il tuo BG</a><a class="btn" href="#">Torna all'inizio</a></div>
+<div class="acts"><a class="btn" href="/">Torna alla home</a></div>
 </main>
 <script>
 for (const t of ["copy", "cut", "selectstart", "dragstart", "contextmenu"])

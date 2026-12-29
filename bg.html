@@ -23,8 +23,9 @@ h1{font-size:clamp(32px,6vw,50px)}h2{font-size:28px}h3{font-size:21px}
 p{margin:0 0 12px}[hidden]{display:none!important}
 button{font:700 18px/1.2 Alegreya,Georgia,serif;min-height:46px;padding:10px 20px;border-radius:3px;border:1px solid var(--gold);background:transparent;color:var(--gold);cursor:pointer}
 button.main{background:var(--gold);color:#1a1209}button:disabled{opacity:.5;cursor:default}
-header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;padding:14px max(4vw,16px)}
-header a{color:var(--pale);text-decoration:none;font:600 22px "Cormorant SC",Georgia,serif}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:flex-end;padding:14px max(4vw,16px)}
+.torna{max-width:1080px;margin:-32px auto 0;padding:0 max(4vw,16px) 56px}
+.torna a{display:inline-flex;align-items:center;min-height:46px;padding:10px 20px;border-radius:3px;border:1px solid var(--gold);background:var(--night);color:var(--gold);font-weight:700;font-size:18px;line-height:1.2;text-decoration:none}
 .who{display:flex;gap:10px;align-items:center}
 main{max-width:1080px;margin:0 auto;padding:24px max(4vw,16px) 64px}
 .lead{max-width:60ch;margin:10px 0 26px}
@@ -65,8 +66,9 @@ section>h2{margin-bottom:16px;outline:0}label.f{margin-bottom:18px}::placeholder
 <body>
 <div class="fondo" aria-hidden="true"><div><img src="sfondo.jpg" alt=""><canvas id="fumo"></canvas></div></div>
 <div id="demo" hidden><span>Anteprima con dati di esempio: niente viene inviato.</span><button data-d="out">Visitatore</button><button data-d="player">Giocatore</button><button data-d="staff">Staff</button></div>
-<header><a href="https://hollowreck.it">Hollowreck RP</a><div class="who" id="who"></div></header>
+<header><div class="who" id="who"></div></header>
 <main id="app"><p>Caricamento…</p></main>
+<div class="torna"><a href="/">Torna alla home</a></div>
 <div id="msg" role="status" hidden></div>
 <script src="supabase.js"></script>
 <script>
