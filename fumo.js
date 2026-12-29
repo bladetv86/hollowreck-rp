@@ -152,6 +152,34 @@ void main(){
     im.onload = () => tela(scritta, SCRITTA, Math.min(1072, Math.max(480, Math.round(scritta.clientWidth * Math.min(1.5, devicePixelRatio || 1)))), Math.round(Math.min(1072, Math.max(480, scritta.clientWidth * Math.min(1.5, devicePixelRatio || 1))) * .3358), im, () => !inAnteprima(), (gl, pr) => { const O = gl.getUniformLocation(pr, "w"); return s => gl.uniform1f(O, Math.max(0, s - colpo)); });
     im.src = "scritta.webp";
   }
+  // la campana: croce accesa, luce che esce dalla bocca, riflesso sul bronzo e lampo al rintocco. La tela sta dentro la campana, quindi dondola con lei
+  // campana-luce.webp: sopra bronzo / rilievo / crepe, sotto alone / croce / bocca
+  const BRONZO = `uniform sampler2D s;uniform float w;
+vec3 S(vec2 p){return texture2D(s,vec2(p.x,clamp(p.y,.004,.996)*.5)).rgb;}
+vec3 I(vec2 p){return texture2D(s,vec2(p.x,.5+clamp(p.y,.004,.996)*.5)).rgb;}
+void main(){
+  vec3 l=S(u),k=I(u);vec2 p=vec2(u.x*.88,u.y);
+  if(l.r+k.r+k.g+k.b<.01&&I(u+vec2(0.,.08)).r<.01){gl_FragColor=vec4(0.);return;}
+  float q=F(p*4.+vec2(t*.06,t*.14)),e=F(p*vec2(8.,6.)+q*1.8+vec2(-t*.05,t*.34)),z=.5+.5*sin(t*1.15);
+  vec3 mg=mix(vec3(.68,.26,1.),vec3(.12,.95,.5),smoothstep(.3,.7,u.x+(q-.48)*.7));
+  float b=w<4.?exp(-w*1.5):0.;                       // lampo del rintocco
+  float br=w<3.?exp(-pow((u.y-.25)-w*.75,2.)*40.)*exp(-w*.7):0.; // la luce scende dal colmo alla bocca
+  vec3 c=mg*l.b*(.25+1.3*smoothstep(.4,.66,e))*.9;
+  c+=mg*k.g*(.55+.45*z+.5*smoothstep(.4,.7,e))*.62*(1.+b)+vec3(1.,.93,.85)*k.g*k.g*(.03+.1*z+1.2*b);
+  c+=mg*k.b*(.25+1.1*smoothstep(.36,.68,e))*(.5+.2*z+1.7*b)*smoothstep(.98,.74,u.y);
+  float x=u.x+(u.y-.5)*.1-(fract(t/9.6+.12)*2.6-.5);
+  c+=vec3(1.,.84,.52)*l.r*(exp(-x*x*260.)+.3*exp(-x*x*40.))*(.08+.95*l.g*l.g);
+  vec2 g=vec2(u.x+(q-.48)*.03,u.y+.01+.13*e);
+  c+=mg*I(g).r*(1.-smoothstep(.0,.5,l.r+k.b))*smoothstep(.42,.74,e)*(.42+.9*b)*smoothstep(0.,.2,u.y);
+  c+=(vec3(1.,.86,.6)*l.r*(.2+l.g)+mg*l.b)*br*.9;
+  float a=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c,min(1.,a)*.35);
+}`;
+  const cl = $("#campana-luce");
+  if (cl) {
+    const im = new Image();
+    im.onload = () => tela(cl, BRONZO, 458, 520, im, undefined, (gl, pr) => { const O = gl.getUniformLocation(pr, "w"); return s => gl.uniform1f(O, Math.max(0, s - colpo)); });
+    im.src = "campana-luce.webp";
+  }
   if (sc) { // braci che si staccano dalle lettere
     const g = sc.getContext("2d"), braci = []; let prec = 0, prossima = 0, ultimoColpo = colpo;
     const nasce = forte => { const x = .05 + Math.random() * .9; braci.push({ x, y: .52 + Math.random() * .3, vx: (Math.random() - .5) * .02, vy: -(.05 + Math.random() * .07) * (forte ? 1.7 : 1), r: .8 + Math.random() * 1.5, vita: 2.6 + Math.random() * 3, eta: 0, f: Math.random() * 9, c: Math.random() < .4 ? "255,196,110" : x + Math.random() * .3 - .15 < .5 ? "190,110,255" : "80,240,150" }); };

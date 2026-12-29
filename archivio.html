@@ -62,6 +62,6 @@ main{max-width:800px;margin:0 auto;padding:clamp(32px,7vh,64px) max(4vw,16px) 64
 for (const t of ["copy", "cut", "selectstart", "dragstart", "contextmenu"])
   document.addEventListener(t, e => { const el = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (!el?.closest("a")) e.preventDefault(); });
 </script>
-<script src="fumo.js?v=14"></script>
+<script src="fumo.js?v=15"></script>
 </body>
 </html>
