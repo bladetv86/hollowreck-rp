@@ -120,6 +120,60 @@ void main(){
   }
   tela($("#corona"), CORONA, 340, 340);
 
+  /* ---- la scritta HOLLOWRECK: riflesso sull'oro, energia nelle crepe, fuoco fatuo sui bordi, onda di luce a ogni rintocco ---- */
+  let colpo = -99; // istante dell'ultimo rintocco
+  // scritta.webp: sopra lettere / rilievo / crepe, sotto l'alone attorno alle lettere
+  const SCRITTA = `uniform sampler2D s;uniform float w;
+vec3 L(vec2 p){return texture2D(s,vec2(p.x,clamp(p.y,.004,.996)*.5)).rgb;}
+float A(vec2 p){return texture2D(s,vec2(p.x,.5+clamp(p.y,.004,.996)*.5)).r;}
+void main(){
+  float al=max(A(u),A(u+vec2(0.,.09)));if(al<.012){gl_FragColor=vec4(0.);return;}
+  vec3 l=L(u);vec2 p=vec2(u.x*2.978,u.y);
+  float q=F(p*3.+vec2(t*.05,t*.13)),e=F(p*vec2(5.,3.6)+q*1.8+vec2(-t*.06,t*.3));
+  vec3 mg=mix(vec3(.68,.26,1.),vec3(.12,.95,.5),smoothstep(.32,.68,u.x+(q-.48)*.5));
+  float onda=0.;if(w<3.){vec2 d=p-vec2(1.489,-.4);float r=length(d)-w*1.5;onda=exp(-r*r*(r>0.?60.:9.))*exp(-w*.9)*1.05;}
+  // crepe
+  vec3 c=mg*l.b*(.35+1.5*smoothstep(.38,.66,e))*1.25;
+  // energia che sale dal piede delle lettere
+  c+=mg*l.r*(.35+l.g)*smoothstep(.46,.74,e)*smoothstep(.15,.85,u.y)*.42;
+  // riflesso che corre da sinistra a destra
+  float x=u.x+(.5-u.y)*.07-(fract(t/9.6)*2.1-.4);
+  c+=vec3(1.,.84,.52)*l.r*(exp(-x*x*900.)+.35*exp(-x*x*90.))*(.12+1.25*l.g*l.g);
+  // lingue di fuoco fatuo attorno ai bordi
+  vec2 g=vec2(u.x+(q-.48)*.012,u.y+.02+.1*e);
+  c+=mg*A(g)*(1.-l.r)*smoothstep(.4,.72,e)*.62*smoothstep(0.,.13,u.y);
+  // onda del rintocco
+  c+=(vec3(1.,.86,.6)*l.r*(.25+1.1*l.g)+mg*(l.b*1.6+A(u)*(1.-l.r)*.55*smoothstep(0.,.13,u.y)))*onda;
+  float a=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c,min(1.,a)*.35);
+}`;
+  const scritta = $("#scritta"), sc = $("#scintille");
+  if (scritta) {
+    const im = new Image();
+    im.onload = () => tela(scritta, SCRITTA, Math.min(1072, Math.max(480, Math.round(scritta.clientWidth * Math.min(1.5, devicePixelRatio || 1)))), Math.round(Math.min(1072, Math.max(480, scritta.clientWidth * Math.min(1.5, devicePixelRatio || 1))) * .3358), im, () => !inAnteprima(), (gl, pr) => { const O = gl.getUniformLocation(pr, "w"); return s => gl.uniform1f(O, Math.max(0, s - colpo)); });
+    im.src = "scritta.webp";
+  }
+  if (sc) { // braci che si staccano dalle lettere
+    const g = sc.getContext("2d"), braci = []; let prec = 0, prossima = 0, ultimoColpo = colpo;
+    const nasce = forte => { const x = .05 + Math.random() * .9; braci.push({ x, y: .52 + Math.random() * .3, vx: (Math.random() - .5) * .02, vy: -(.05 + Math.random() * .07) * (forte ? 1.7 : 1), r: .8 + Math.random() * 1.5, vita: 2.6 + Math.random() * 3, eta: 0, f: Math.random() * 9, c: Math.random() < .4 ? "255,196,110" : x + Math.random() * .3 - .15 < .5 ? "190,110,255" : "80,240,150" }); };
+    cicli.push(s => {
+      const dt = Math.min(.05, s - prec); prec = s;
+      if (inAnteprima()) return;
+      const w = Math.round(sc.clientWidth * Math.min(2, devicePixelRatio || 1)); if (!w) return;
+      if (sc.width !== w) { sc.width = w; sc.height = Math.round(w * sc.clientHeight / sc.clientWidth); }
+      if (s > prossima) { nasce(); prossima = s + .16 + Math.random() * .22; }
+      if (colpo !== ultimoColpo) { ultimoColpo = colpo; for (let i = 0; i < 14 && braci.length < 70; i++) nasce(true); }
+      g.clearRect(0, 0, w, sc.height); g.globalCompositeOperation = "lighter";
+      const k = w / 900;
+      for (let i = braci.length; i--;) {
+        const b = braci[i]; b.eta += dt; if (b.eta > b.vita) { braci.splice(i, 1); continue; }
+        b.x += (b.vx + Math.sin(s * 1.7 + b.f) * .008) * dt; b.y += b.vy * dt;
+        const q = b.eta / b.vita, a = Math.min(1, q * 7) * (1 - q) * (.65 + .35 * Math.sin(s * 11 + b.f * 7)), x = b.x * w, y = b.y * sc.height, r = b.r * k;
+        const h = g.createRadialGradient(x, y, 0, x, y, r * 5); h.addColorStop(0, `rgba(${b.c},${a})`); h.addColorStop(.22, `rgba(${b.c},${a * .5})`); h.addColorStop(1, `rgba(${b.c},0)`);
+        g.fillStyle = h; g.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+      }
+    });
+  }
+
   /* ---- lanterne: oscillano piano e la fiamma respira ---- */
   const liscio = (x, s) => { const f = i => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); }, i = Math.floor(x), k = x - i, e = k * k * (3 - 2 * k); return f(i) * (1 - e) + f(i + 1) * e; };
   const palco = fumo && fumo.parentElement;
@@ -252,7 +306,7 @@ void main(){
   const campana = $("#campana"), batt = $("#batacchio"), tocco = $("#tocco");
   if (campana && tocco) {
     let a = 0, v = 0, b = 0, bv = 0, prima = 0, ux = null;
-    const spingi = verso => { v = Math.max(-46, Math.min(46, v + verso * 40)); bv -= verso * 60; };
+    const spingi = verso => { const ora = performance.now() / 1000; if (ora - colpo > .9) colpo = ora; v = Math.max(-46, Math.min(46, v + verso * 40)); bv -= verso * 60; };
     dondola = () => spingi(1);
     tocco.addEventListener("pointerenter", e => { const r = tocco.getBoundingClientRect(); ux = e.clientX; spingi(e.clientX < r.left + r.width / 2 ? 1 : -1); suona(1); });
     tocco.addEventListener("pointermove", e => { if (ux !== null) v = Math.max(-46, Math.min(46, v + (e.clientX - ux) * .22)); ux = e.clientX; });
